@@ -284,6 +284,101 @@ describe('logins on (AUTH_MODE=local)', () => {
     assert.equal((await anon('GET', `/api/shared/${link.token}`)).status, 404);
   });
 
+  test('groups: share a diagram with a group, membership decides access', async () => {
+    const mk = async (email, role) => {
+      const r = await admin('POST', '/api/admin/users', { email, role });
+      const b = browser(srv.base);
+      await b('POST', '/api/auth/login', { email, password: r.body.temporaryPassword });
+      return { id: r.body.user.id, b };
+    };
+    const owner = await mk('g-owner@x.pl', 'editor');
+    const member = await mk('g-member@x.pl', 'editor');
+    const reader = await mk('g-reader@x.pl', 'viewer');
+    const outsider = await mk('g-out@x.pl', 'editor');
+
+    const g = await admin('POST', '/api/admin/groups', { name: 'Network team', members: [member.id, reader.id] });
+    assert.equal(g.status, 201);
+    assert.equal(g.body.members.length, 2);
+    assert.equal((await admin('POST', '/api/admin/groups', { name: 'network TEAM' })).status, 409);
+    assert.equal((await owner.b('GET', '/api/admin/groups')).status, 403);
+
+    const id = (await owner.b('POST', '/api/diagrams', diagram('Core network'))).body.id;
+    const path = `/api/diagrams/${encodeURIComponent(id)}`;
+    const shared = await owner.b('PUT', `${path}/sharing`, { visibility: 'private', groups: [{ id: g.body.id, access: 'edit' }] });
+    assert.equal(shared.status, 200);
+    assert.equal(shared.body.groups[0].name, 'Network team');
+    assert.ok(shared.body.allGroups.some((x) => x.id === g.body.id));
+
+    // A member edits; a viewer in the group only reads; an outsider sees nothing
+    assert.equal((await member.b('PUT', path, diagram('Core network'))).status, 200);
+    const listed = (await reader.b('GET', '/api/diagrams')).body.find((d) => d.name === 'Core network');
+    assert.equal(listed.sharedWithMe, true);
+    assert.equal(listed.canEdit, false);
+    assert.equal((await reader.b('PUT', path, diagram('Core network'))).status, 403);
+    assert.equal((await outsider.b('GET', path)).status, 404);
+
+    // Taken out of the group: no access any more
+    await admin('PATCH', `/api/admin/groups/${g.body.id}`, { members: [reader.id] });
+    assert.equal((await member.b('GET', path)).status, 404);
+    // A deleted group gives nobody access
+    await admin('DELETE', `/api/admin/groups/${g.body.id}`);
+    assert.equal((await reader.b('GET', path)).status, 404);
+    assert.deepEqual((await owner.b('GET', `${path}/sharing`)).body.groups, []);
+  });
+
+  test('audit log: who did what, filters, tokens, CSV, no secrets', async () => {
+    const r = await admin('POST', '/api/admin/users', { email: 'audit@x.pl', name: 'Ann Audit', role: 'editor', apiAccess: true });
+    const ann = browser(srv.base);
+    await ann('POST', '/api/auth/login', { email: 'audit@x.pl', password: 'wrong-password-1' });
+    await ann('POST', '/api/auth/login', { email: 'audit@x.pl', password: r.body.temporaryPassword });
+    const id = (await ann('POST', '/api/diagrams', { ...diagram('Audited'), items: [{ id: 'a', name: 'A' }] })).body.id;
+    await ann('PUT', `/api/diagrams/${encodeURIComponent(id)}`, diagram('Audited v2'));
+    const tok = (await ann('POST', '/api/auth/tokens', { name: 'Claude Code', scope: 'write' })).body.token;
+    await browser(srv.base)('POST', '/api/diagrams', diagram('From AI'), { Authorization: `Bearer ${tok}` });
+
+    const log = (await admin('GET', '/api/admin/audit?limit=200')).body.entries;
+    const find = (action, name) => {
+      return log.find((e) => e.action === action && (!name || e.target.name === name));
+    };
+    assert.ok(find('user.create', 'audit@x.pl'));
+    assert.equal(find('auth.loginFailed', 'audit@x.pl').user, null);
+    assert.equal(find('auth.login', 'audit@x.pl').user, 'audit@x.pl');
+    assert.equal(find('diagram.create', 'Audited').details.nodes, 1);
+    assert.deepEqual(find('diagram.rename').details, { from: 'Audited', to: 'Audited v2' });
+    assert.equal(find('diagram.create', 'From AI').via, 'Claude Code');
+    assert.ok(find('group.create', 'Network team'));
+    assert.ok(find('diagram.sharing', 'Core network').details.groups[0].startsWith('Network team'));
+    // Newest first
+    assert.ok(log[0].at >= log[log.length - 1].at);
+
+    // Filters and paging
+    const onlyAnn = (await admin('GET', '/api/admin/audit?user=audit@x.pl')).body.entries;
+    assert.ok(onlyAnn.length >= 3 && onlyAnn.every((e) => e.user === 'audit@x.pl'));
+    assert.ok((await admin('GET', '/api/admin/audit?action=diagram.')).body.entries.every((e) => e.action.startsWith('diagram.')));
+    assert.ok((await admin('GET', '/api/admin/audit?q=from%20ai')).body.entries.length >= 1);
+    const page = (await admin('GET', '/api/admin/audit?limit=2')).body;
+    assert.equal(page.entries.length, 2);
+    assert.equal(page.more, true);
+
+    // Only admins; CSV for download
+    assert.equal((await ann('GET', '/api/admin/audit')).status, 403);
+    // The tiny browser keeps its cookie to itself: log in again for a raw download
+    const raw = await fetch(`${srv.base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'admin@x.pl', password: 'admin-pass-123' }) });
+    const cookie = raw.headers.get('set-cookie').split(';')[0];
+    const csvRes = await fetch(`${srv.base}/api/admin/audit.csv`, { headers: { Cookie: cookie } });
+    assert.equal(csvRes.status, 200);
+    assert.match(csvRes.headers.get('content-type'), /text\/csv/);
+    const text = await csvRes.text();
+    assert.match(text, /"time","user","via token"/);
+    assert.match(text, /"diagram.rename"/);
+
+    // The log never holds passwords or tokens
+    const file = readFileSync(join(srv.dir, '.archflow', 'audit.log'), 'utf8');
+    assert.doesNotMatch(file, /admin-pass-123|wrong-password-1/);
+    assert.doesNotMatch(file, new RegExp(tok));
+    assert.doesNotMatch(file, new RegExp(r.body.temporaryPassword));
+  });
+
   test('too many failed logins are slowed down', async () => {
     const b = browser(srv.base);
     let last;

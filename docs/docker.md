@@ -126,7 +126,7 @@ From 0.9.0, ArchFlow in Docker can ask for a login. `compose.yml` turns this on 
 
 | Role | Can |
 |---|---|
-| Administrator | Everything, plus users and settings (☰ → *Users and settings*) |
+| Administrator | Everything, plus users, groups, settings and the audit log (☰ → *Users and settings*) |
 | Editor | Create, change and delete diagrams |
 | Viewer | Open diagrams without changing them |
 
@@ -139,10 +139,22 @@ Every logged-in user sees all *team* diagrams; *private* ones only when they're 
 **Sharing a diagram** (0.9.1). In *My diagrams*, the author of a diagram or an administrator clicks *Share*:
 - **Team** (the default): everyone logged in sees it, and editors can change it.
 - **Private**: only the author, administrators and the people added in the dialog.
-- **People**: each with *Can view* or *Can edit*. A viewer can only view, whatever is chosen.
+- **People and groups**: each with *Can view* or *Can edit*. A viewer can only view, whatever is chosen.
 - **Links**: anyone with the link sees the diagram read-only, without an account. A link can expire after 7, 30 or 90 days, and can be revoked at any time. With logins, links replace the old `/display/<name>` addresses, which now need a login.
 
 *My diagrams* marks private diagrams, diagrams shared with you and diagrams you can only view.
+
+**Groups** (0.9.9). On the *Groups* tab of ☰ → *Users and settings*, the administrator creates groups (e.g. *Network team*) and adds people to them. In the *Share* dialog a diagram can then be shared with a whole group, with *Can view* or *Can edit*:
+- Whoever joins the group later gets that access too, and whoever leaves it loses it.
+- When someone has access in several ways (directly and through groups), the best one counts.
+- Deleting a group ends the access it gave; the diagrams stay.
+
+**Audit log** (0.9.9). The *Log* tab shows who did what and when:
+- logins and failed logins;
+- diagrams created, saved, renamed and deleted, changes to sharing, links created and revoked;
+- changes to users, groups, tokens and settings.
+
+Changes made by AI assistants or scripts show the name of the token. You can filter by person, by kind of action or by text, and download the whole log as CSV. The log holds e-mails and names, never passwords or tokens. It's kept in `.archflow/audit.log` in the diagrams folder. At 5 MB the file is renamed `audit.log.1`, so roughly the last 5–10 MB of history is kept. ArchFlow without logins keeps no log.
 
 **Tokens for AI assistants and scripts.**
 - Each user creates their own tokens in *Account* → *Tokens*: read-only or read-and-change, with an optional expiry date. A token acts with its owner's rights.
@@ -158,14 +170,14 @@ Every logged-in user sees all *team* diagrams; *private* ones only when they're 
 
 **HTTPS.** Logins work over plain HTTP in your own network. Over the internet, put ArchFlow behind a reverse proxy with HTTPS, such as Nginx Proxy Manager. The proxy has to pass `X-Forwarded-Proto` (most do), so the login cookie is marked secure. Don't add the proxy's own password protection (basic auth): it uses the same `Authorization` header that tokens need.
 
-**Where accounts are kept.** In `.archflow/auth.json` inside the diagrams folder. Passwords are stored as scrypt hashes and tokens as SHA-256 hashes. Back this file up together with the diagrams.
+**Where accounts are kept.** Accounts, groups and settings are in `.archflow/auth.json` inside the diagrams folder, the log next to it in `.archflow/audit.log`. Passwords are stored as scrypt hashes and tokens as SHA-256 hashes. Back up the `.archflow` folder together with the diagrams.
 
 **Lost the only administrator's password?**
 1. Stop the container.
 2. Delete `.archflow/auth.json` from the diagrams folder (`sudo` may be needed).
 3. Start the container again and create the administrator anew.
 
-The diagrams stay. Accounts and tokens are gone and have to be added again.
+The diagrams and the log stay. Accounts, groups and tokens are gone and have to be added again.
 
 ## Configuration
 

@@ -149,8 +149,10 @@
         "title": "Utilisateurs et paramètres",
         "tab": {
             "users": "Utilisateurs",
+            "groups": "Groupes",
             "settings": "Paramètres",
-            "tokens": "Jetons"
+            "tokens": "Jetons",
+            "log": "Journal"
         },
         "user": "Utilisateur",
         "role": "Rôle",
@@ -182,7 +184,9 @@
         "lastAdmin": "ArchFlow a besoin d’au moins un administrateur actif",
         "self": "Vous ne pouvez pas désactiver, rétrograder ni supprimer votre propre compte",
         "tokenName": "Donnez un nom au jeton",
-        "noApi": "L’accès à l’API et au MCP n’est pas activé pour votre compte"
+        "noApi": "L’accès à l’API et au MCP n’est pas activé pour votre compte",
+        "groupExists": "Un groupe portant ce nom existe déjà",
+        "groupName": "Donnez un nom au groupe"
     },
     "share": {
         "title": "Partager « {{name}} »",
@@ -208,6 +212,100 @@
         "newLink": "Nouveau lien",
         "linkOnce": "Copiez-le maintenant : il ne sera plus affiché. Révoquez-le ci-dessous quand il n’est plus utile.",
         "sharedWithYou": "Partagé avec vous",
-        "linkFailed": "Ce lien ne fonctionne pas. Il a peut-être expiré ou été révoqué."
+        "linkFailed": "Ce lien ne fonctionne pas. Il a peut-être expiré ou été révoqué.",
+        "groups": "Groupes",
+        "peopleOption": "Personnes",
+        "choosePersonOrGroup": "Choisir un groupe ou une personne…"
+    },
+    "groups": {
+        "intro": "Partagez un diagramme avec tout un groupe d'un coup. Chaque membre reçoit l'accès donné au groupe ; les lecteurs ne font toujours que consulter.",
+        "name": "Nom du groupe",
+        "namePlaceholder": "Nouveau groupe, ex. Équipe réseau",
+        "create": "Créer le groupe",
+        "none": "Aucun groupe pour l'instant.",
+        "count": "Membres : {{count}}",
+        "empty": "Personne dans ce groupe pour l'instant.",
+        "addMember": "Ajouter au groupe",
+        "deleteConfirm": "Supprimer le groupe {{name}} ? Les diagrammes partagés avec lui ne seront plus partagés avec ses membres."
+    },
+    "audit": {
+        "everyone": "Tout le monde",
+        "allActions": "Toutes les actions",
+        "search": "Rechercher…",
+        "searchButton": "Rechercher",
+        "downloadCsv": "Télécharger le CSV",
+        "empty": "Rien dans le journal pour l'instant.",
+        "when": "Quand",
+        "who": "Qui",
+        "what": "Quoi",
+        "details": "Détails",
+        "viaToken": "via le jeton {{name}}",
+        "older": "Afficher plus ancien",
+        "yes": "oui",
+        "no": "non",
+        "category": {
+            "diagram": "Diagrammes",
+            "link": "Liens",
+            "auth": "Connexions",
+            "user": "Utilisateurs",
+            "group": "Groupes",
+            "token": "Jetons",
+            "settings": "Paramètres"
+        },
+        "action": {
+            "diagram": {
+                "create": "A créé un diagramme",
+                "update": "A enregistré un diagramme",
+                "rename": "A renommé un diagramme",
+                "delete": "A supprimé un diagramme",
+                "sharing": "A modifié le partage"
+            },
+            "link": {
+                "create": "A créé un lien",
+                "revoke": "A révoqué un lien"
+            },
+            "auth": {
+                "setup": "A créé le compte administrateur",
+                "login": "S'est connecté(e)",
+                "loginFailed": "Connexion échouée",
+                "password": "A changé son mot de passe"
+            },
+            "user": {
+                "create": "A ajouté un utilisateur",
+                "update": "A modifié un utilisateur",
+                "resetPassword": "A réinitialisé un mot de passe",
+                "delete": "A supprimé un utilisateur"
+            },
+            "group": {
+                "create": "A créé un groupe",
+                "update": "A modifié un groupe",
+                "delete": "A supprimé un groupe"
+            },
+            "token": {
+                "create": "A créé un jeton",
+                "revoke": "A révoqué un jeton"
+            },
+            "settings": {
+                "update": "A modifié les paramètres"
+            }
+        },
+        "field": {
+            "nodes": "éléments",
+            "visibility": "visibilité",
+            "people": "personnes",
+            "groups": "groupes",
+            "expiresAt": "expire",
+            "scope": "portée",
+            "owner": "propriétaire",
+            "role": "rôle",
+            "apiAccess": "API et MCP",
+            "name": "nom",
+            "disabled": "désactivé",
+            "publicAccess": "accès public",
+            "apiAccessForAll": "API pour tous",
+            "members": "membres",
+            "added": "ajoutés",
+            "removed": "retirés"
+        }
     }
 }

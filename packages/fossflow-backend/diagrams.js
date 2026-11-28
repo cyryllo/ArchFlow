@@ -47,11 +47,23 @@ const fromClient = (body) => {
 
 const accessOf = (d) => {
   const a = d.access || {};
-  return { visibility: a.visibility === 'private' ? 'private' : 'team', users: a.users || [], links: a.links || [] };
+  return {
+    visibility: a.visibility === 'private' ? 'private' : 'team',
+    users: a.users || [],
+    groups: a.groups || [],
+    links: a.links || []
+  };
 };
 
 export const createDiagramRouter = ({ storagePath, auth }) => {
   const local = auth.mode === 'local';
+  // Who did what (the audit log, logins only)
+  const record = (req, action, d, details) => {
+    auth.record?.(req, action, { type: 'diagram', name: d.name || d.title || d.id || '' }, details);
+  };
+  const nameOf = (d) => {
+    return d.name || d.title || '';
+  };
   const file = (id) => {
     return path.join(storagePath, `${id}.json`);
   };
@@ -87,9 +99,25 @@ export const createDiagramRouter = ({ storagePath, auth }) => {
     const a = accessOf(d);
     const admin = user.role === 'admin';
     const owner = !!d.owner && d.owner === user.id;
-    const share = a.users.find((s) => {
-      return s.id === user.id;
-    });
+    // Shared directly, or through any group the user is in: the best access wins
+    const groups = auth.store.groupIdsOf(user.id);
+    const shares = [
+      ...a.users.filter((s) => {
+        return s.id === user.id;
+      }),
+      ...a.groups.filter((s) => {
+        return groups.has(s.id);
+      })
+    ];
+    const share = shares.length
+      ? {
+          access: shares.some((s) => {
+            return s.access === 'edit';
+          })
+            ? 'edit'
+            : 'view'
+        }
+      : null;
     const team = a.visibility === 'team';
     const read = admin || owner || team || !!share;
     // Viewers never change anything, whatever a diagram's sharing says
@@ -200,6 +228,9 @@ export const createDiagramRouter = ({ storagePath, auth }) => {
       };
       await write(newId, data);
       if (newId !== oldId) await fs.unlink(file(oldId)).catch(() => {});
+      const renamed = previous.id && nameOf(previous) !== nameOf(data);
+      if (renamed) record(req, 'diagram.rename', data, { from: nameOf(previous), to: nameOf(data) });
+      else record(req, previous.id ? 'diagram.update' : 'diagram.create', data, { nodes: data.items?.length ?? 0 });
       res.json({ success: true, id: newId });
     } catch (e) {
       console.error(`Error saving ${oldId}:`, e);
@@ -212,6 +243,7 @@ export const createDiagramRouter = ({ storagePath, auth }) => {
     if (!got) return;
     if (!got.p.delete) return res.status(403).json({ error: 'Only the owner or an administrator can delete this diagram' });
     await fs.unlink(file(req.params.id));
+    record(req, 'diagram.delete', got.d);
     res.json({ success: true });
   });
 
@@ -219,13 +251,15 @@ export const createDiagramRouter = ({ storagePath, auth }) => {
     try {
       const id = await uniqueId(req.body.name || req.body.title);
       const now = new Date().toISOString();
-      await write(id, {
+      const data = {
         ...fromClient(req.body),
         id,
         ...(req.user?.email ? { owner: req.user.id, createdBy: req.user.email, modifiedBy: req.user.email } : {}),
         created: now,
         lastModified: now
-      });
+      };
+      await write(id, data);
+      record(req, 'diagram.create', data, { nodes: data.items?.length ?? 0 });
       res.status(201).json({ success: true, id });
     } catch (e) {
       console.error('Error creating diagram:', e);
@@ -263,6 +297,12 @@ export const createDiagramRouter = ({ storagePath, auth }) => {
           return u ? { id: u.id, email: u.email, name: u.name, role: u.role, access: s.access } : null;
         })
         .filter(Boolean),
+      groups: a.groups
+        .map((s) => {
+          const g = auth.store.groupById(s.id);
+          return g ? { id: g.id, name: g.name, members: g.members.length, access: s.access } : null;
+        })
+        .filter(Boolean),
       links: a.links.map((l) => {
         return { id: l.id, prefix: l.prefix, createdAt: l.createdAt, createdBy: l.createdBy, expiresAt: l.expiresAt };
       }),
@@ -273,7 +313,10 @@ export const createDiagramRouter = ({ storagePath, auth }) => {
         })
         .map((u) => {
           return { id: u.id, email: u.email, name: u.name, role: u.role };
-        })
+        }),
+      allGroups: auth.store.groups.map((g) => {
+        return { id: g.id, name: g.name, members: g.members.length };
+      })
     };
   };
 
@@ -282,25 +325,40 @@ export const createDiagramRouter = ({ storagePath, auth }) => {
     if (got) res.json(sharingView(got.d));
   });
 
-  // Visibility and the people it's shared with (sent whole)
+  // Visibility, and the people and groups it's shared with (each list sent whole)
   router.put('/diagrams/:id/sharing', canRead, async (req, res) => {
     const got = await manageOr403(req, res);
     if (!got) return;
-    const { visibility, users } = req.body || {};
+    const { visibility, users, groups } = req.body || {};
     if (visibility !== undefined && !['team', 'private'].includes(visibility)) {
       return res.status(400).json({ error: 'Visibility must be team or private' });
     }
-    const list = users === undefined ? accessOf(got.d).users : users;
-    if (!Array.isArray(list)) return res.status(400).json({ error: 'users must be a list' });
-    const clean = [];
-    for (const s of list) {
-      if (!auth.store.userById(s?.id)) return res.status(400).json({ error: 'Unknown user' });
-      if (!['view', 'edit'].includes(s.access)) return res.status(400).json({ error: 'Access must be view or edit' });
-      if (s.id !== got.d.owner && !clean.some((c) => c.id === s.id)) clean.push({ id: s.id, access: s.access });
-    }
     const a = accessOf(got.d);
-    got.d.access = { ...a, visibility: visibility ?? a.visibility, users: clean };
+    const cleanList = (list, exists, skipId) => {
+      if (!Array.isArray(list)) return { error: 'Sharing lists must be lists' };
+      const out = [];
+      for (const s of list) {
+        if (!exists(s?.id)) return { error: 'Unknown user or group' };
+        if (!['view', 'edit'].includes(s.access)) return { error: 'Access must be view or edit' };
+        if (s.id !== skipId && !out.some((c) => c.id === s.id)) out.push({ id: s.id, access: s.access });
+      }
+      return { list: out };
+    };
+    const u = users === undefined ? { list: a.users } : cleanList(users, (id) => auth.store.userById(id), got.d.owner);
+    const g = groups === undefined ? { list: a.groups } : cleanList(groups, (id) => auth.store.groupById(id));
+    if (u.error || g.error) return res.status(400).json({ error: u.error || g.error });
+    got.d.access = { ...a, visibility: visibility ?? a.visibility, users: u.list, groups: g.list };
     await write(req.params.id, got.d);
+    const who = (list, find, label) => {
+      return list.map((s) => {
+        return `${find(s.id) ? label(find(s.id)) : s.id} (${s.access})`;
+      });
+    };
+    record(req, 'diagram.sharing', got.d, {
+      visibility: got.d.access.visibility,
+      people: who(u.list, (id) => auth.store.userById(id), (x) => x.email),
+      groups: who(g.list, (id) => auth.store.groupById(id), (x) => x.name)
+    });
     res.json(sharingView(got.d));
   });
 
@@ -323,6 +381,7 @@ export const createDiagramRouter = ({ storagePath, auth }) => {
     const a = accessOf(got.d);
     got.d.access = { ...a, links: [...a.links, link] };
     await write(req.params.id, got.d);
+    record(req, 'link.create', got.d, link.expiresAt ? { expiresAt: link.expiresAt } : {});
     // The only time the link's token is shown
     res.status(201).json({ id: link.id, token, expiresAt: link.expiresAt });
   });
@@ -337,6 +396,7 @@ export const createDiagramRouter = ({ storagePath, auth }) => {
     if (links.length === a.links.length) return res.status(404).json({ error: 'No such link' });
     got.d.access = { ...a, links };
     await write(req.params.id, got.d);
+    record(req, 'link.revoke', got.d);
     res.json({ success: true });
   });
 

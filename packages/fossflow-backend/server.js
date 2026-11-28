@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { createAuth } from './auth.js';
 import { createDiagramRouter } from './diagrams.js';
+import { createAudit } from './audit.js';
 
 // Load environment variables
 dotenv.config();
@@ -34,8 +35,11 @@ app.set('trust proxy', true);
 if (AUTH_MODE === 'none') app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 
+// Who did what: logged only with logins (there's nobody to name without them)
+const audit = createAudit({ dir: path.join(STORAGE_PATH, '.archflow'), enabled: AUTH_MODE === 'local' });
 const auth = createAuth({
   mode: AUTH_MODE,
+  audit,
   dataDir: path.join(STORAGE_PATH, '.archflow'),
   adminEmail: process.env.ADMIN_EMAIL,
   adminPassword: process.env.ADMIN_PASSWORD

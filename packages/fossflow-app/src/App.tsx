@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, type ComponentProps } from 'react';
 import { Isoflow, UiIcon } from 'fossflow';
 import type { HostMenuItem } from 'fossflow';
 import {
@@ -31,7 +31,13 @@ const coreIcons = getArchflowIcons('en');
 
 // Stable reference - an inline array literal here would be recreated every
 // render, needlessly retriggering the effect in Isoflow that watches this prop.
-const MAIN_MENU_OPTIONS = ['ACTION.OPEN', 'EXPORT.JSON', 'EXPORT.PNG', 'ACTION.CLEAR_CANVAS', 'VERSION'] as const;
+const MAIN_MENU_OPTIONS: NonNullable<ComponentProps<typeof Isoflow>['mainMenuOptions']> = [
+  'ACTION.OPEN',
+  'EXPORT.JSON',
+  'EXPORT.PNG',
+  'ACTION.CLEAR_CANVAS',
+  'VERSION'
+];
 
 interface SavedDiagram {
   id: string;

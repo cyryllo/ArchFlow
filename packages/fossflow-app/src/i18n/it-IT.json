@@ -149,8 +149,10 @@
         "title": "Utenti e impostazioni",
         "tab": {
             "users": "Utenti",
+            "groups": "Gruppi",
             "settings": "Impostazioni",
-            "tokens": "Token"
+            "tokens": "Token",
+            "log": "Registro"
         },
         "user": "Utente",
         "role": "Ruolo",
@@ -182,7 +184,9 @@
         "lastAdmin": "ArchFlow ha bisogno di almeno un amministratore attivo",
         "self": "Non puoi disattivare, declassare o eliminare il tuo account",
         "tokenName": "Dai un nome al token",
-        "noApi": "L’accesso ad API e MCP non è attivo per il tuo account"
+        "noApi": "L’accesso ad API e MCP non è attivo per il tuo account",
+        "groupExists": "Esiste già un gruppo con questo nome",
+        "groupName": "Dai un nome al gruppo"
     },
     "share": {
         "title": "Condividi «{{name}}»",
@@ -208,6 +212,100 @@
         "newLink": "Nuovo link",
         "linkOnce": "Copialo ora: non verrà mostrato di nuovo. Revocalo qui sotto quando non serve più.",
         "sharedWithYou": "Condiviso con te",
-        "linkFailed": "Questo link non funziona. Potrebbe essere scaduto o revocato."
+        "linkFailed": "Questo link non funziona. Potrebbe essere scaduto o revocato.",
+        "groups": "Gruppi",
+        "peopleOption": "Persone",
+        "choosePersonOrGroup": "Scegli un gruppo o una persona…"
+    },
+    "groups": {
+        "intro": "Condividi un diagramma con un intero gruppo in una volta. Chi è nel gruppo riceve l'accesso dato al gruppo; i lettori continuano solo a vedere.",
+        "name": "Nome del gruppo",
+        "namePlaceholder": "Nuovo gruppo, es. Team rete",
+        "create": "Crea gruppo",
+        "none": "Ancora nessun gruppo.",
+        "count": "Membri: {{count}}",
+        "empty": "Ancora nessuno in questo gruppo.",
+        "addMember": "Aggiungi al gruppo",
+        "deleteConfirm": "Eliminare il gruppo {{name}}? I diagrammi condivisi con il gruppo non saranno più condivisi con i suoi membri."
+    },
+    "audit": {
+        "everyone": "Tutti",
+        "allActions": "Tutte le azioni",
+        "search": "Cerca…",
+        "searchButton": "Cerca",
+        "downloadCsv": "Scarica CSV",
+        "empty": "Ancora niente nel registro.",
+        "when": "Quando",
+        "who": "Chi",
+        "what": "Cosa",
+        "details": "Dettagli",
+        "viaToken": "tramite token {{name}}",
+        "older": "Mostra precedenti",
+        "yes": "sì",
+        "no": "no",
+        "category": {
+            "diagram": "Diagrammi",
+            "link": "Link",
+            "auth": "Accessi",
+            "user": "Utenti",
+            "group": "Gruppi",
+            "token": "Token",
+            "settings": "Impostazioni"
+        },
+        "action": {
+            "diagram": {
+                "create": "Ha creato un diagramma",
+                "update": "Ha salvato un diagramma",
+                "rename": "Ha rinominato un diagramma",
+                "delete": "Ha eliminato un diagramma",
+                "sharing": "Ha cambiato la condivisione"
+            },
+            "link": {
+                "create": "Ha creato un link",
+                "revoke": "Ha revocato un link"
+            },
+            "auth": {
+                "setup": "Ha creato l'account amministratore",
+                "login": "Ha effettuato l'accesso",
+                "loginFailed": "Accesso non riuscito",
+                "password": "Ha cambiato la password"
+            },
+            "user": {
+                "create": "Ha aggiunto un utente",
+                "update": "Ha modificato un utente",
+                "resetPassword": "Ha reimpostato una password",
+                "delete": "Ha eliminato un utente"
+            },
+            "group": {
+                "create": "Ha creato un gruppo",
+                "update": "Ha modificato un gruppo",
+                "delete": "Ha eliminato un gruppo"
+            },
+            "token": {
+                "create": "Ha creato un token",
+                "revoke": "Ha revocato un token"
+            },
+            "settings": {
+                "update": "Ha cambiato le impostazioni"
+            }
+        },
+        "field": {
+            "nodes": "elementi",
+            "visibility": "visibilità",
+            "people": "persone",
+            "groups": "gruppi",
+            "expiresAt": "scade",
+            "scope": "ambito",
+            "owner": "proprietario",
+            "role": "ruolo",
+            "apiAccess": "API e MCP",
+            "name": "nome",
+            "disabled": "disattivato",
+            "publicAccess": "accesso pubblico",
+            "apiAccessForAll": "API per tutti",
+            "members": "membri",
+            "added": "aggiunti",
+            "removed": "rimossi"
+        }
     }
 }

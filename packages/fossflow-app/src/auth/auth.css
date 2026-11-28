@@ -327,6 +327,115 @@ button.auth-danger {
   border-top: 1px solid #e5e7eb;
 }
 
+/* Groups (admin panel) */
+
+.auth-group {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 10px;
+}
+
+.auth-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.auth-group-head .auth-muted {
+  display: inline;
+  flex: 1;
+}
+
+.auth-group-name {
+  flex: 0 1 auto;
+  min-width: 120px;
+  max-width: 340px;
+  field-sizing: content;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  background: transparent;
+  color: #111827;
+}
+
+.auth-group-name:hover,
+.auth-group-name:focus {
+  border-color: #cfd6e1;
+  background: #ffffff;
+  outline: none;
+}
+
+.auth-group-head button {
+  padding: 5px 10px;
+  border: 1px solid #f2c4c0;
+  border-radius: 6px;
+  background: #ffffff;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.auth-secondary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.auth-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.auth-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 10px;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: #1f2937;
+  font-size: 13px;
+}
+
+.auth-chip button {
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.auth-chip button:hover {
+  color: #b42318;
+}
+
+/* Audit log (admin panel) */
+
+.auth-link {
+  color: #2563eb;
+  font-size: 14px;
+  margin-left: auto;
+}
+
+.auth-audit td {
+  vertical-align: top;
+  font-size: 13px;
+}
+
+.auth-audit td.auth-muted {
+  display: table-cell;
+}
+
+.auth-nowrap {
+  white-space: nowrap;
+}
+
 /* The account button in the top bar */
 
 .toolbar .account-chip {

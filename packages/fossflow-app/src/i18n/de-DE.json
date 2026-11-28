@@ -149,8 +149,10 @@
         "title": "Benutzer und Einstellungen",
         "tab": {
             "users": "Benutzer",
+            "groups": "Gruppen",
             "settings": "Einstellungen",
-            "tokens": "Tokens"
+            "tokens": "Tokens",
+            "log": "Protokoll"
         },
         "user": "Benutzer",
         "role": "Rolle",
@@ -182,7 +184,9 @@
         "lastAdmin": "ArchFlow braucht mindestens einen aktiven Administrator",
         "self": "Sie können Ihr eigenes Konto nicht deaktivieren, herabstufen oder löschen",
         "tokenName": "Geben Sie dem Token einen Namen",
-        "noApi": "Der Zugriff auf API und MCP ist für Ihr Konto nicht freigeschaltet"
+        "noApi": "Der Zugriff auf API und MCP ist für Ihr Konto nicht freigeschaltet",
+        "groupExists": "Eine Gruppe mit diesem Namen gibt es schon",
+        "groupName": "Gib der Gruppe einen Namen"
     },
     "share": {
         "title": "„{{name}}“ teilen",
@@ -208,6 +212,100 @@
         "newLink": "Neuer Link",
         "linkOnce": "Kopieren Sie ihn jetzt: Er wird nicht noch einmal angezeigt. Widerrufen Sie ihn unten, wenn er nicht mehr gebraucht wird.",
         "sharedWithYou": "Mit Ihnen geteilt",
-        "linkFailed": "Dieser Link funktioniert nicht. Er ist vielleicht abgelaufen oder wurde widerrufen."
+        "linkFailed": "Dieser Link funktioniert nicht. Er ist vielleicht abgelaufen oder wurde widerrufen.",
+        "groups": "Gruppen",
+        "peopleOption": "Personen",
+        "choosePersonOrGroup": "Gruppe oder Person wählen…"
+    },
+    "groups": {
+        "intro": "Teile ein Diagramm mit einer ganzen Gruppe auf einmal. Wer in der Gruppe ist, bekommt den Zugriff der Gruppe; Betrachter sehen weiterhin nur.",
+        "name": "Gruppenname",
+        "namePlaceholder": "Neue Gruppe, z. B. Netzwerkteam",
+        "create": "Gruppe anlegen",
+        "none": "Noch keine Gruppen.",
+        "count": "Mitglieder: {{count}}",
+        "empty": "Noch niemand in dieser Gruppe.",
+        "addMember": "Zur Gruppe hinzufügen",
+        "deleteConfirm": "Gruppe {{name}} löschen? Mit ihr geteilte Diagramme sind dann für ihre Mitglieder nicht mehr geteilt."
+    },
+    "audit": {
+        "everyone": "Alle",
+        "allActions": "Alle Aktionen",
+        "search": "Suchen…",
+        "searchButton": "Suchen",
+        "downloadCsv": "CSV herunterladen",
+        "empty": "Noch nichts im Protokoll.",
+        "when": "Wann",
+        "who": "Wer",
+        "what": "Was",
+        "details": "Details",
+        "viaToken": "über Token {{name}}",
+        "older": "Ältere anzeigen",
+        "yes": "ja",
+        "no": "nein",
+        "category": {
+            "diagram": "Diagramme",
+            "link": "Links",
+            "auth": "Anmeldungen",
+            "user": "Benutzer",
+            "group": "Gruppen",
+            "token": "Tokens",
+            "settings": "Einstellungen"
+        },
+        "action": {
+            "diagram": {
+                "create": "Diagramm erstellt",
+                "update": "Diagramm gespeichert",
+                "rename": "Diagramm umbenannt",
+                "delete": "Diagramm gelöscht",
+                "sharing": "Freigabe geändert"
+            },
+            "link": {
+                "create": "Link erstellt",
+                "revoke": "Link widerrufen"
+            },
+            "auth": {
+                "setup": "Administratorkonto angelegt",
+                "login": "Angemeldet",
+                "loginFailed": "Fehlgeschlagene Anmeldung",
+                "password": "Passwort geändert"
+            },
+            "user": {
+                "create": "Benutzer hinzugefügt",
+                "update": "Benutzer geändert",
+                "resetPassword": "Passwort zurückgesetzt",
+                "delete": "Benutzer gelöscht"
+            },
+            "group": {
+                "create": "Gruppe angelegt",
+                "update": "Gruppe geändert",
+                "delete": "Gruppe gelöscht"
+            },
+            "token": {
+                "create": "Token erstellt",
+                "revoke": "Token widerrufen"
+            },
+            "settings": {
+                "update": "Einstellungen geändert"
+            }
+        },
+        "field": {
+            "nodes": "Elemente",
+            "visibility": "Sichtbarkeit",
+            "people": "Personen",
+            "groups": "Gruppen",
+            "expiresAt": "läuft ab",
+            "scope": "Umfang",
+            "owner": "Besitzer",
+            "role": "Rolle",
+            "apiAccess": "API und MCP",
+            "name": "Name",
+            "disabled": "deaktiviert",
+            "publicAccess": "öffentlicher Zugang",
+            "apiAccessForAll": "API für alle",
+            "members": "Mitglieder",
+            "added": "hinzugefügt",
+            "removed": "entfernt"
+        }
     }
 }

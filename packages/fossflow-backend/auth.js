@@ -84,7 +84,9 @@ class AuthStore {
       // save in their browser or to a file - never to the server
       settings: { apiAccessForAll: false, publicAccess: false },
       users: [],
-      tokens: []
+      tokens: [],
+      // Groups of users, for sharing a diagram with many people at once
+      groups: []
     };
     if (fs.existsSync(file)) {
       const stored = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -111,6 +113,27 @@ class AuthStore {
   }
   get settings() {
     return this.data.settings;
+  }
+  get groups() {
+    return this.data.groups;
+  }
+
+  groupById(id) {
+    return this.groups.find((g) => {
+      return g.id === id;
+    });
+  }
+  // Ids of the groups a user belongs to
+  groupIdsOf(userId) {
+    return new Set(
+      this.groups
+        .filter((g) => {
+          return g.members.includes(userId);
+        })
+        .map((g) => {
+          return g.id;
+        })
+    );
   }
 
   userById(id) {
@@ -180,7 +203,7 @@ const publicToken = (t) => {
 
 // ---------------------------------------------------------------------------
 
-export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = console.log }) => {
+export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, audit, log = console.log }) => {
   if (mode !== 'local') {
     // No logins: everyone may do everything, as before
     const anonymous = { id: null, email: null, role: 'admin', anonymous: true };
@@ -213,6 +236,10 @@ export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = con
   }
 
   const store = new AuthStore(path.join(dataDir, 'auth.json'));
+  // Who did what (audit.js); a no-op when there is none
+  const record = (req, action, target, details) => {
+    audit?.log(req, action, target, details);
+  };
 
   // The first admin from the environment (only while there are no users)
   if (store.users.length === 0 && adminEmail && adminPassword) {
@@ -390,6 +417,8 @@ export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = con
     if (bad) return res.status(400).json({ error: bad });
     const user = store.addUser({ email, name, role: 'admin', password });
     log(`Created the administrator ${user.email} in the setup screen`);
+    req.user = user;
+    record(req, 'auth.setup', { type: 'user', name: user.email });
     user.lastLoginAt = now();
     store.save();
     setSession(req, res, user);
@@ -405,6 +434,8 @@ export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = con
     // Same answer whether the e-mail or the password is wrong
     if (!user || !verifyPassword(String(password || ''), user.passwordHash)) {
       noteFailure(req.ip);
+      // Nobody is logged in by a failed attempt, whatever session the browser has
+      record({ ip: req.ip }, 'auth.loginFailed', { type: 'user', name: normEmail(email).slice(0, 200) });
       return res.status(401).json({ error: 'Wrong e-mail or password' });
     }
     if (user.disabled) return res.status(403).json({ error: 'This account is disabled' });
@@ -412,6 +443,8 @@ export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = con
     user.lastLoginAt = now();
     store.save();
     setSession(req, res, user);
+    req.user = user;
+    record(req, 'auth.login', { type: 'user', name: user.email });
     res.json({ user: publicUser(user, store) });
   });
 
@@ -433,6 +466,7 @@ export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = con
     req.user.sessionVersion += 1;
     store.save();
     setSession(req, res, req.user);
+    record(req, 'auth.password', { type: 'user', name: req.user.email });
     res.json({ user: publicUser(req.user, store) });
   });
 
@@ -470,6 +504,7 @@ export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = con
     };
     store.tokens.push(token);
     store.save();
+    record(req, 'token.create', { type: 'token', name: token.name }, { scope, ...(token.expiresAt ? { expiresAt: token.expiresAt } : {}) });
     // The only time the token itself is shown
     res.status(201).json({ ...publicToken(token), token: secret });
   });
@@ -483,6 +518,7 @@ export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = con
       return x !== t;
     });
     store.save();
+    record(req, 'token.revoke', { type: 'token', name: t.name });
     res.json({ success: true });
   });
 
@@ -511,6 +547,7 @@ export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = con
     const password = tempPassword();
     const user = store.addUser({ email: e, name, role, password, apiAccess, mustChangePassword: true });
     log(`${req.user.email} created the user ${user.email} (${role})`);
+    record(req, 'user.create', { type: 'user', name: user.email }, { role, apiAccess: !!apiAccess });
     res.status(201).json({ user: publicUser(user, store), temporaryPassword: password });
   });
 
@@ -532,6 +569,15 @@ export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = con
     if (losesLastAdmin(user, { role, disabled })) {
       return res.status(400).json({ error: 'ArchFlow needs at least one active administrator' });
     }
+    // What actually changes, for the audit log
+    const changes = {};
+    const note = (field, from, to) => {
+      if (to !== undefined && from !== to) changes[field] = { from, to };
+    };
+    note('name', user.name, name === undefined ? undefined : String(name).trim().slice(0, 100));
+    note('role', user.role, role);
+    note('apiAccess', user.apiAccess, apiAccess === undefined ? undefined : !!apiAccess);
+    note('disabled', user.disabled, disabled === undefined ? undefined : !!disabled);
     if (name !== undefined) user.name = String(name).trim().slice(0, 100);
     if (role !== undefined) user.role = role;
     if (apiAccess !== undefined) user.apiAccess = !!apiAccess;
@@ -541,6 +587,7 @@ export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = con
       if (user.disabled) user.sessionVersion += 1;
     }
     store.save();
+    if (Object.keys(changes).length) record(req, 'user.update', { type: 'user', name: user.email }, changes);
     res.json(publicUser(user, store));
   });
 
@@ -553,6 +600,7 @@ export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = con
     user.sessionVersion += 1;
     store.save();
     log(`${req.user.email} reset the password of ${user.email}`);
+    record(req, 'user.resetPassword', { type: 'user', name: user.email });
     res.json({ temporaryPassword: password });
   });
 
@@ -566,12 +614,18 @@ export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = con
     store.data.users = store.users.filter((u) => {
       return u !== user;
     });
-    // Their tokens go too; their diagrams stay
+    // Their tokens and group memberships go too; their diagrams stay
     store.data.tokens = store.tokens.filter((t) => {
       return t.userId !== user.id;
     });
+    store.groups.forEach((g) => {
+      g.members = g.members.filter((m) => {
+        return m !== user.id;
+      });
+    });
     store.save();
     log(`${req.user.email} deleted the user ${user.email}`);
+    record(req, 'user.delete', { type: 'user', name: user.email });
     res.json({ success: true });
   });
 
@@ -581,9 +635,13 @@ export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = con
 
   adminRouter.patch('/settings', (req, res) => {
     const { apiAccessForAll, publicAccess } = req.body || {};
+    const changes = {};
+    if (apiAccessForAll !== undefined && !!apiAccessForAll !== !!store.settings.apiAccessForAll) changes.apiAccessForAll = !!apiAccessForAll;
+    if (publicAccess !== undefined && !!publicAccess !== !!store.settings.publicAccess) changes.publicAccess = !!publicAccess;
     if (apiAccessForAll !== undefined) store.settings.apiAccessForAll = !!apiAccessForAll;
     if (publicAccess !== undefined) store.settings.publicAccess = !!publicAccess;
     store.save();
+    if (Object.keys(changes).length) record(req, 'settings.update', { type: 'settings', name: '' }, changes);
     res.json(store.settings);
   });
 
@@ -596,13 +654,135 @@ export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = con
   });
 
   adminRouter.delete('/tokens/:id', (req, res) => {
-    const before = store.tokens.length;
-    store.data.tokens = store.tokens.filter((t) => {
-      return t.id !== req.params.id;
+    const token = store.tokens.find((t) => {
+      return t.id === req.params.id;
     });
-    if (store.tokens.length === before) return res.status(404).json({ error: 'No such token' });
+    if (!token) return res.status(404).json({ error: 'No such token' });
+    store.data.tokens = store.tokens.filter((t) => {
+      return t !== token;
+    });
     store.save();
+    record(req, 'token.revoke', { type: 'token', name: token.name }, { owner: store.userById(token.userId)?.email ?? null });
     res.json({ success: true });
+  });
+
+  // --- groups ---------------------------------------------------------------
+
+  const publicGroup = (g) => {
+    return {
+      id: g.id,
+      name: g.name,
+      createdAt: g.createdAt,
+      members: g.members
+        .map((id) => {
+          const u = store.userById(id);
+          return u ? { id: u.id, email: u.email, name: u.name, role: u.role } : null;
+        })
+        .filter(Boolean)
+    };
+  };
+  const cleanGroupName = (name) => {
+    return String(name || '').trim().slice(0, 100);
+  };
+  const nameTaken = (name, exceptId) => {
+    return store.groups.some((g) => {
+      return g.id !== exceptId && g.name.toLowerCase() === name.toLowerCase();
+    });
+  };
+  const validMembers = (members) => {
+    if (!Array.isArray(members)) return null;
+    const ids = [...new Set(members)];
+    return ids.every((id) => {
+      return store.userById(id);
+    })
+      ? ids
+      : null;
+  };
+  const emails = (ids) => {
+    return ids.map((id) => {
+      return store.userById(id)?.email ?? id;
+    });
+  };
+
+  adminRouter.get('/groups', (req, res) => {
+    res.json(store.groups.map(publicGroup));
+  });
+
+  adminRouter.post('/groups', (req, res) => {
+    const name = cleanGroupName(req.body?.name);
+    if (!name) return res.status(400).json({ error: 'Give the group a name' });
+    if (nameTaken(name)) return res.status(409).json({ error: 'A group with this name already exists' });
+    const members = validMembers(req.body?.members ?? []);
+    if (!members) return res.status(400).json({ error: 'Unknown user' });
+    const group = { id: crypto.randomUUID(), name, members, createdAt: now() };
+    store.groups.push(group);
+    store.save();
+    record(req, 'group.create', { type: 'group', name }, members.length ? { members: emails(members) } : {});
+    res.status(201).json(publicGroup(group));
+  });
+
+  adminRouter.patch('/groups/:id', (req, res) => {
+    const group = store.groupById(req.params.id);
+    if (!group) return res.status(404).json({ error: 'No such group' });
+    const changes = {};
+    if (req.body?.name !== undefined) {
+      const name = cleanGroupName(req.body.name);
+      if (!name) return res.status(400).json({ error: 'Give the group a name' });
+      if (nameTaken(name, group.id)) return res.status(409).json({ error: 'A group with this name already exists' });
+      if (name !== group.name) changes.name = { from: group.name, to: name };
+      group.name = name;
+    }
+    if (req.body?.members !== undefined) {
+      const members = validMembers(req.body.members);
+      if (!members) return res.status(400).json({ error: 'Unknown user' });
+      const added = members.filter((m) => {
+        return !group.members.includes(m);
+      });
+      const removed = group.members.filter((m) => {
+        return !members.includes(m);
+      });
+      if (added.length) changes.added = emails(added);
+      if (removed.length) changes.removed = emails(removed);
+      group.members = members;
+    }
+    store.save();
+    if (Object.keys(changes).length) record(req, 'group.update', { type: 'group', name: group.name }, changes);
+    res.json(publicGroup(group));
+  });
+
+  adminRouter.delete('/groups/:id', (req, res) => {
+    const group = store.groupById(req.params.id);
+    if (!group) return res.status(404).json({ error: 'No such group' });
+    // Diagrams shared with the group simply stop matching anyone
+    store.data.groups = store.groups.filter((g) => {
+      return g !== group;
+    });
+    store.save();
+    record(req, 'group.delete', { type: 'group', name: group.name });
+    res.json({ success: true });
+  });
+
+  // --- the audit log ----------------------------------------------------------
+
+  adminRouter.get('/audit', (req, res) => {
+    if (!audit) return res.json({ entries: [], more: false });
+    const { limit, before, user, action, q } = req.query;
+    res.json(audit.read({ limit, before, user, action, q }));
+  });
+
+  // The whole log (both files) as CSV, oldest first
+  adminRouter.get('/audit.csv', (req, res) => {
+    const cell = (v) => {
+      const s = v === undefined || v === null ? '' : typeof v === 'string' ? v : JSON.stringify(v);
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+    const rows = [['time', 'user', 'via token', 'ip', 'action', 'target type', 'target', 'details']];
+    for (const e of audit ? audit.readAll() : []) {
+      rows.push([e.at, e.user, e.via, e.ip, e.action, e.target?.type, e.target?.name, e.details]);
+    }
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="archflow-audit.csv"');
+    res.send(`\ufeff${rows.map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`);
   });
 
   return {
@@ -615,6 +795,7 @@ export const createAuth = ({ mode, dataDir, adminEmail, adminPassword, log = con
     requireRole,
     router,
     adminRouter,
-    store
+    store,
+    record
   };
 };

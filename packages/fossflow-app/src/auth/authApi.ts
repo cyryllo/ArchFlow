@@ -29,6 +29,24 @@ export interface ApiToken {
   token?: string;
 }
 
+export interface Group {
+  id: string;
+  name: string;
+  createdAt: string;
+  members: { id: string; email: string; name: string; role: Role }[];
+}
+
+// One line of the audit log
+export interface AuditEntry {
+  at: string;
+  user: string | null;
+  via?: string;
+  ip: string | null;
+  action: string;
+  target: { type?: string; name?: string };
+  details?: Record<string, unknown>;
+}
+
 export interface AdminSettings {
   apiAccessForAll: boolean;
   publicAccess: boolean;
@@ -57,7 +75,9 @@ const SERVER_ERRORS: Record<string, string> = {
   "You can't disable yourself or take away your own admin role": 'errors.self',
   "You can't delete yourself": 'errors.self',
   'Give the token a name': 'errors.tokenName',
-  'API and MCP access is not allowed for you': 'errors.noApi'
+  'API and MCP access is not allowed for you': 'errors.noApi',
+  'A group with this name already exists': 'errors.groupExists',
+  'Give the group a name': 'errors.groupName'
 };
 const translateError = (message: string) => {
   const key = SERVER_ERRORS[message];
@@ -132,6 +152,25 @@ export const adminApi = {
   },
   revokeToken: (id: string) => {
     return call<{ success: boolean }>('DELETE', `/api/admin/tokens/${encodeURIComponent(id)}`);
+  },
+  groups: () => {
+    return call<Group[]>('GET', '/api/admin/groups');
+  },
+  addGroup: (name: string) => {
+    return call<Group>('POST', '/api/admin/groups', { name, members: [] });
+  },
+  updateGroup: (id: string, change: { name?: string; members?: string[] }) => {
+    return call<Group>('PATCH', `/api/admin/groups/${encodeURIComponent(id)}`, change);
+  },
+  deleteGroup: (id: string) => {
+    return call<{ success: boolean }>('DELETE', `/api/admin/groups/${encodeURIComponent(id)}`);
+  },
+  audit: (filter: { user?: string; action?: string; q?: string; before?: string; limit?: number }) => {
+    const params = new URLSearchParams();
+    Object.entries(filter).forEach(([k, v]) => {
+      if (v !== undefined && v !== '') params.set(k, String(v));
+    });
+    return call<{ entries: AuditEntry[]; more: boolean }>('GET', `/api/admin/audit?${params}`);
   }
 };
 
@@ -152,12 +191,21 @@ export interface ShareLink {
   expiresAt: string | null;
 }
 
+export interface ShareGroup {
+  id: string;
+  name: string;
+  members: number;
+  access?: 'view' | 'edit';
+}
+
 export interface Sharing {
   visibility: 'team' | 'private';
   owner: string | null;
   users: SharePerson[];
+  groups: ShareGroup[];
   links: ShareLink[];
   people: SharePerson[];
+  allGroups: ShareGroup[];
 }
 
 const diagramPath = (id: string) => {
@@ -168,7 +216,14 @@ export const sharingApi = {
   get: (id: string) => {
     return call<Sharing>('GET', `${diagramPath(id)}/sharing`);
   },
-  update: (id: string, change: { visibility?: 'team' | 'private'; users?: { id: string; access: 'view' | 'edit' }[] }) => {
+  update: (
+    id: string,
+    change: {
+      visibility?: 'team' | 'private';
+      users?: { id: string; access: 'view' | 'edit' }[];
+      groups?: { id: string; access: 'view' | 'edit' }[];
+    }
+  ) => {
     return call<Sharing>('PUT', `${diagramPath(id)}/sharing`, change);
   },
   createLink: (id: string, expiresInDays: number | null) => {

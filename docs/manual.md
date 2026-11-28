@@ -396,7 +396,13 @@ Only for ArchFlow in Docker with logins (the default `compose.yml` from 0.9.0). 
 - **Administrators** manage people in ☰ → *Users and settings*: add users (ArchFlow shows a temporary password once), change roles, reset passwords, disable or delete accounts, and allow API and MCP access.
 <img alt="Users and settings" src="screenshots/en-m-admin.png" width="640">
 
-- **Sharing.** In *My diagrams*, the author (or an administrator) clicks *Share* to make a diagram private, give chosen people view or edit access, or create a read-only link that works without an account. Links can expire and can be revoked.
+- **Groups.** On the *Groups* tab administrators gather people into groups (e.g. a team), so a diagram can be shared with all of them at once. Whoever joins the group later gets the same access.
+<img alt="Groups" src="screenshots/en-m-groups.png" width="640">
+
+- **Audit log.** The *Log* tab shows who did what and when: logins, saved and deleted diagrams, sharing, and changes to users, groups and tokens. Changes made by AI assistants show the token's name. Filter it, or download it as CSV.
+<img alt="Audit log" src="screenshots/en-m-audit.png" width="640">
+
+- **Sharing.** In *My diagrams*, the author (or an administrator) clicks *Share* to make a diagram private, give chosen people or groups view or edit access, or create a read-only link that works without an account. Links can expire and can be revoked.
 - **Public access.** When the administrator turns it on, people who aren't logged in can design too, but save only in their browser or to a file. *Log in* at the top switches to your account.
 
 <img alt="Sharing a diagram" src="screenshots/en-m-share.png" width="480">

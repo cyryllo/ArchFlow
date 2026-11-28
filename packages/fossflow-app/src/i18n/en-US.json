@@ -149,8 +149,10 @@
         "title": "Users and settings",
         "tab": {
             "users": "Users",
+            "groups": "Groups",
             "settings": "Settings",
-            "tokens": "Tokens"
+            "tokens": "Tokens",
+            "log": "Log"
         },
         "user": "User",
         "role": "Role",
@@ -182,7 +184,9 @@
         "lastAdmin": "ArchFlow needs at least one active administrator",
         "self": "You can't disable, demote or delete your own account",
         "tokenName": "Give the token a name",
-        "noApi": "API and MCP access isn't turned on for your account"
+        "noApi": "API and MCP access isn't turned on for your account",
+        "groupExists": "A group with this name already exists",
+        "groupName": "Give the group a name"
     },
     "share": {
         "title": "Share “{{name}}”",
@@ -208,6 +212,100 @@
         "newLink": "New link",
         "linkOnce": "Copy it now: it won't be shown again. Revoke it below when it's no longer needed.",
         "sharedWithYou": "Shared with you",
-        "linkFailed": "This link doesn't work. It may have expired or been revoked."
+        "linkFailed": "This link doesn't work. It may have expired or been revoked.",
+        "groups": "Groups",
+        "peopleOption": "People",
+        "choosePersonOrGroup": "Choose a group or a person…"
+    },
+    "groups": {
+        "intro": "Share a diagram with a whole group at once. Whoever is in the group gets the access you give it; viewers still only view.",
+        "name": "Group name",
+        "namePlaceholder": "New group, e.g. Network team",
+        "create": "Create group",
+        "none": "No groups yet.",
+        "count": "Members: {{count}}",
+        "empty": "Nobody in this group yet.",
+        "addMember": "Add to group",
+        "deleteConfirm": "Delete the group {{name}}? Diagrams shared with it stop being shared with its members."
+    },
+    "audit": {
+        "everyone": "Everyone",
+        "allActions": "All actions",
+        "search": "Search…",
+        "searchButton": "Search",
+        "downloadCsv": "Download CSV",
+        "empty": "Nothing in the log yet.",
+        "when": "When",
+        "who": "Who",
+        "what": "What",
+        "details": "Details",
+        "viaToken": "via token {{name}}",
+        "older": "Show older",
+        "yes": "yes",
+        "no": "no",
+        "category": {
+            "diagram": "Diagrams",
+            "link": "Links",
+            "auth": "Logins",
+            "user": "Users",
+            "group": "Groups",
+            "token": "Tokens",
+            "settings": "Settings"
+        },
+        "action": {
+            "diagram": {
+                "create": "Created a diagram",
+                "update": "Saved a diagram",
+                "rename": "Renamed a diagram",
+                "delete": "Deleted a diagram",
+                "sharing": "Changed sharing"
+            },
+            "link": {
+                "create": "Created a link",
+                "revoke": "Revoked a link"
+            },
+            "auth": {
+                "setup": "Created the admin account",
+                "login": "Logged in",
+                "loginFailed": "Failed login",
+                "password": "Changed their password"
+            },
+            "user": {
+                "create": "Added a user",
+                "update": "Changed a user",
+                "resetPassword": "Reset a password",
+                "delete": "Deleted a user"
+            },
+            "group": {
+                "create": "Created a group",
+                "update": "Changed a group",
+                "delete": "Deleted a group"
+            },
+            "token": {
+                "create": "Created a token",
+                "revoke": "Revoked a token"
+            },
+            "settings": {
+                "update": "Changed settings"
+            }
+        },
+        "field": {
+            "nodes": "elements",
+            "visibility": "visibility",
+            "people": "people",
+            "groups": "groups",
+            "expiresAt": "expires",
+            "scope": "scope",
+            "owner": "owner",
+            "role": "role",
+            "apiAccess": "API and MCP",
+            "name": "name",
+            "disabled": "disabled",
+            "publicAccess": "public access",
+            "apiAccessForAll": "API for everyone",
+            "members": "members",
+            "added": "added",
+            "removed": "removed"
+        }
     }
 }

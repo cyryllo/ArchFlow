@@ -594,7 +594,6 @@ ArchFlow supports multiple languages using react-i18next with automatic language
 
 **Components**:
 - `/src/stores/localeStore.tsx`: Locale state management
-- `/src/components/ChangeLanguage/`: Language switcher (app-level)
 
 ### App i18n (`packages/fossflow-app/src/`)
 

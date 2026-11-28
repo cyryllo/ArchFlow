@@ -396,7 +396,13 @@ Tylko w ArchFlow w Dockerze z logowaniem (domyślny `compose.yml` od wersji 0.9.
 - **Administratorzy** zarządzają ludźmi w ☰ → *Użytkownicy i ustawienia*: dodają użytkowników (ArchFlow raz pokazuje hasło tymczasowe), zmieniają role, resetują hasła, wyłączają i usuwają konta oraz pozwalają na dostęp do API i MCP.
 <img alt="Użytkownicy i ustawienia" src="screenshots/pl-m-admin.png" width="640">
 
-- **Udostępnianie.** W *Moich diagramach* autor (albo administrator) klika *Udostępnij*, żeby ustawić diagram jako prywatny, dać wybranym osobom prawo do oglądania albo edycji, albo utworzyć link tylko do odczytu, działający bez konta. Linki mogą wygasać i można je unieważnić.
+- **Grupy.** W zakładce *Grupy* administratorzy zbierają osoby w grupy (np. zespół), żeby udostępnić diagram wszystkim naraz. Kto dołączy do grupy później, dostaje ten sam dostęp.
+<img alt="Grupy" src="screenshots/pl-m-groups.png" width="640">
+
+- **Dziennik zmian.** Zakładka *Dziennik* pokazuje, kto co zrobił i kiedy: logowania, zapisane i usunięte diagramy, udostępnianie oraz zmiany użytkowników, grup i tokenów. Zmiany zrobione przez asystentów AI pokazują nazwę tokenu. Dziennik można filtrować i pobrać jako CSV.
+<img alt="Dziennik zmian" src="screenshots/pl-m-audit.png" width="640">
+
+- **Udostępnianie.** W *Moich diagramach* autor (albo administrator) klika *Udostępnij*, żeby ustawić diagram jako prywatny, dać wybranym osobom albo grupom prawo do oglądania albo edycji, albo utworzyć link tylko do odczytu, działający bez konta. Linki mogą wygasać i można je unieważnić.
 - **Dostęp publiczny.** Gdy administrator go włączy, niezalogowani też mogą projektować, ale zapisują tylko w swojej przeglądarce albo do pliku. *Zaloguj się* u góry przełącza na Twoje konto.
 
 <img alt="Udostępnianie diagramu" src="screenshots/pl-m-share.png" width="480">

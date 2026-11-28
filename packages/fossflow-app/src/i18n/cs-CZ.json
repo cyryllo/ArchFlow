@@ -149,8 +149,10 @@
         "title": "Uživatelé a nastavení",
         "tab": {
             "users": "Uživatelé",
+            "groups": "Skupiny",
             "settings": "Nastavení",
-            "tokens": "Tokeny"
+            "tokens": "Tokeny",
+            "log": "Protokol"
         },
         "user": "Uživatel",
         "role": "Role",
@@ -182,7 +184,9 @@
         "lastAdmin": "ArchFlow potřebuje alespoň jednoho aktivního správce",
         "self": "Vlastní účet nemůžete vypnout, ponížit ani smazat",
         "tokenName": "Pojmenujte token",
-        "noApi": "Přístup k API a MCP není pro váš účet zapnutý"
+        "noApi": "Přístup k API a MCP není pro váš účet zapnutý",
+        "groupExists": "Skupina s tímto názvem už existuje",
+        "groupName": "Pojmenujte skupinu"
     },
     "share": {
         "title": "Sdílet „{{name}}“",
@@ -208,6 +212,100 @@
         "newLink": "Nový odkaz",
         "linkOnce": "Zkopírujte ho teď: znovu se nezobrazí. Až ho nebudete potřebovat, zneplatněte ho níže.",
         "sharedWithYou": "Sdíleno s vámi",
-        "linkFailed": "Tento odkaz nefunguje. Možná vypršel nebo byl zneplatněn."
+        "linkFailed": "Tento odkaz nefunguje. Možná vypršel nebo byl zneplatněn.",
+        "groups": "Skupiny",
+        "peopleOption": "Lidé",
+        "choosePersonOrGroup": "Vyberte skupinu nebo osobu…"
+    },
+    "groups": {
+        "intro": "Sdílejte diagram s celou skupinou najednou. Kdo je ve skupině, dostane přístup skupiny; čtenáři dál jen prohlížejí.",
+        "name": "Název skupiny",
+        "namePlaceholder": "Nová skupina, např. Síťový tým",
+        "create": "Vytvořit skupinu",
+        "none": "Zatím žádné skupiny.",
+        "count": "Členové: {{count}}",
+        "empty": "V této skupině zatím nikdo není.",
+        "addMember": "Přidat do skupiny",
+        "deleteConfirm": "Smazat skupinu {{name}}? Diagramy sdílené se skupinou přestanou být sdílené s jejími členy."
+    },
+    "audit": {
+        "everyone": "Všichni",
+        "allActions": "Všechny akce",
+        "search": "Hledat…",
+        "searchButton": "Hledat",
+        "downloadCsv": "Stáhnout CSV",
+        "empty": "V protokolu zatím nic není.",
+        "when": "Kdy",
+        "who": "Kdo",
+        "what": "Co",
+        "details": "Podrobnosti",
+        "viaToken": "přes token {{name}}",
+        "older": "Zobrazit starší",
+        "yes": "ano",
+        "no": "ne",
+        "category": {
+            "diagram": "Diagramy",
+            "link": "Odkazy",
+            "auth": "Přihlášení",
+            "user": "Uživatelé",
+            "group": "Skupiny",
+            "token": "Tokeny",
+            "settings": "Nastavení"
+        },
+        "action": {
+            "diagram": {
+                "create": "Vytvořil(a) diagram",
+                "update": "Uložil(a) diagram",
+                "rename": "Přejmenoval(a) diagram",
+                "delete": "Smazal(a) diagram",
+                "sharing": "Změnil(a) sdílení"
+            },
+            "link": {
+                "create": "Vytvořil(a) odkaz",
+                "revoke": "Zrušil(a) odkaz"
+            },
+            "auth": {
+                "setup": "Vytvořil(a) účet správce",
+                "login": "Přihlásil(a) se",
+                "loginFailed": "Neúspěšné přihlášení",
+                "password": "Změnil(a) heslo"
+            },
+            "user": {
+                "create": "Přidal(a) uživatele",
+                "update": "Změnil(a) uživatele",
+                "resetPassword": "Obnovil(a) heslo",
+                "delete": "Smazal(a) uživatele"
+            },
+            "group": {
+                "create": "Vytvořil(a) skupinu",
+                "update": "Změnil(a) skupinu",
+                "delete": "Smazal(a) skupinu"
+            },
+            "token": {
+                "create": "Vytvořil(a) token",
+                "revoke": "Zrušil(a) token"
+            },
+            "settings": {
+                "update": "Změnil(a) nastavení"
+            }
+        },
+        "field": {
+            "nodes": "prvky",
+            "visibility": "viditelnost",
+            "people": "lidé",
+            "groups": "skupiny",
+            "expiresAt": "vyprší",
+            "scope": "rozsah",
+            "owner": "vlastník",
+            "role": "role",
+            "apiAccess": "API a MCP",
+            "name": "název",
+            "disabled": "vypnuto",
+            "publicAccess": "veřejný přístup",
+            "apiAccessForAll": "API pro všechny",
+            "members": "členové",
+            "added": "přidáni",
+            "removed": "odebráni"
+        }
     }
 }

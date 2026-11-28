@@ -143,7 +143,13 @@ Note: when testing from a terminal inside VS Code, unset `ELECTRON_RUN_AS_NODE` 
 - **`.dockerignore` added:** the build context used to include `diagrams/` and `.env`.
 - **Tests:** 15 backend tests plus a browser run.
 
-**Next (0.10.0)**: groups and an audit log. No external sign-in (Google, Microsoft, Keycloak, LDAP): ArchFlow keeps its own accounts only (user decision 2026-11-22).
+**0.9.9 done**:
+- **Groups:** kept in `.archflow/auth.json` (`groups: [{id, name, members}]`), managed by admins (`/api/admin/groups`). A diagram's `access.groups` holds `{id, access}`; `permissions()` merges direct and group shares, and the best access wins. Deleting a user removes them from groups.
+- **Audit log:** `packages/fossflow-backend/audit.js`, JSON lines in `.archflow/audit.log`, rotated at 5 MB to `audit.log.1`, only with `AUTH_MODE=local`. Logins (failed ones without a user), diagrams, sharing, links, users, groups, tokens and settings; `via` names the token. Admins read it at `/api/admin/audit` (filters, paging with `before`) and `/api/admin/audit.csv`. No passwords or tokens are written.
+- **App:** *Groups* and *Log* tabs in the admin panel, groups in the Share dialog, in all 10 languages.
+- **Tests:** 17 backend tests plus a browser run.
+
+Stage 7 is complete. No external sign-in (Google, Microsoft, Keycloak, LDAP): ArchFlow keeps its own accounts only (user decision 2026-11-22).
 
 **Why**: the Docker version has no accounts - anyone who can open the address can view, change and delete every diagram in "My diagrams", and the read-only share link isn't access control.
 **Wanted**:
@@ -152,7 +158,7 @@ Note: when testing from a terminal inside VS Code, unset `ELECTRON_RUN_AS_NODE` 
 - permissions on diagrams: owner, shared with users or groups (view / edit), a private/shared flag;
 - share links with a random token (optionally expiring), read-only by default, instead of guessable `/display/<name>` URLs;
 - first-run setup of the admin account (or an env variable), and a switch to keep the current no-login mode for trusted networks;
-- an audit trail of who changed what is a nice-to-have.
+- an audit trail of who changed what (done in 0.9.9).
 - **API/MCP tokens** (user decision 2026-11-22). The admin allows MCP use globally, per role or per user. Users generate their own tokens in their profile; a user can have several, each with a name, an optional expiry date and a read-only or read-write scope. A token is shown once, stored as a hash, records when it was last used, and acts with its owner's permissions. The admin sees all tokens and can revoke any of them, and disabling a user disables their tokens. `MCP_TOKEN` stays only for `AUTH_MODE=none`.
 **Notes**: everything lives in `packages/fossflow-backend` (Express) - it needs a small user store (SQLite file next to the diagrams is enough), auth middleware on `/api/*`, and login / user-management screens in the app. The desktop app and the plain-website mode stay without logins.
 

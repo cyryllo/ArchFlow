@@ -1,10 +1,12 @@
-// The administrator's panel: users, settings (public access, API access for
-// everyone) and all API tokens.
+// The administrator's panel: users, groups, settings (public access, API
+// access for everyone), all API tokens and the audit log.
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
 import { adminApi, type AdminSettings, type ApiToken, type Role, type User } from './authApi';
 import { SecretBox, formatDate } from './AccountDialog';
+import { GroupsTab } from './GroupsTab';
+import { AuditTab } from './AuditTab';
 
 const ROLES: Role[] = ['admin', 'editor', 'viewer'];
 
@@ -283,9 +285,11 @@ const TokensTab = () => {
   );
 };
 
+const TABS = ['users', 'groups', 'settings', 'tokens', 'log'] as const;
+
 export const AdminDialog = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<'users' | 'settings' | 'tokens'>('users');
+  const [tab, setTab] = useState<(typeof TABS)[number]>('users');
   return (
     <div className="dialog-overlay" onClick={onClose}>
       <div className="dialog auth-dialog auth-dialog-wide" role="dialog" aria-label={t('admin.title')} onClick={(e) => e.stopPropagation()}>
@@ -296,7 +300,7 @@ export const AdminDialog = ({ onClose }: { onClose: () => void }) => {
           </button>
         </div>
         <div className="auth-tabs" role="tablist">
-          {(['users', 'settings', 'tokens'] as const).map((k) => {
+          {TABS.map((k) => {
             return (
               <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'active' : undefined} onClick={() => setTab(k)}>
                 {t(`admin.tab.${k}`)}
@@ -307,6 +311,8 @@ export const AdminDialog = ({ onClose }: { onClose: () => void }) => {
         {tab === 'users' && <UsersTab />}
         {tab === 'settings' && <SettingsTab />}
         {tab === 'tokens' && <TokensTab />}
+        {tab === 'groups' && <GroupsTab />}
+        {tab === 'log' && <AuditTab />}
       </div>
     </div>
   );

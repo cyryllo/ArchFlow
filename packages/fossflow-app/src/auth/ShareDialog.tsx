@@ -35,6 +35,11 @@ export const ShareDialog = ({ diagramId, diagramName, onClose }: { diagramId: st
       return { id: u.id, access: u.access ?? ('view' as const) };
     });
   };
+  const groups = (list: Sharing['groups']) => {
+    return list.map((g) => {
+      return { id: g.id, access: g.access ?? ('view' as const) };
+    });
+  };
 
   if (!sharing) {
     return (
@@ -49,6 +54,11 @@ export const ShareDialog = ({ diagramId, diagramName, onClose }: { diagramId: st
   const candidates = sharing.people.filter((p) => {
     return !sharing.users.some((u) => u.id === p.id);
   });
+  const groupCandidates = (sharing.allGroups ?? []).filter((g) => {
+    return !sharing.groups.some((s) => s.id === g.id);
+  });
+  // The picker holds people and groups; a group's value starts with "g:"
+  const pickedGroup = person.startsWith('g:') ? person.slice(2) : '';
 
   return (
     <div className="dialog-overlay" onClick={onClose}>
@@ -78,9 +88,38 @@ export const ShareDialog = ({ diagramId, diagramName, onClose }: { diagramId: st
 
         <h3>{t('share.people')}</h3>
         <p className="auth-intro">{t(sharing.visibility === 'private' ? 'share.peopleHintPrivate' : 'share.peopleHintTeam')}</p>
-        {sharing.users.length > 0 && (
+        {(sharing.users.length > 0 || sharing.groups.length > 0) && (
           <table className="auth-table">
             <tbody>
+              {sharing.groups.map((g) => {
+                return (
+                  <tr key={`g-${g.id}`}>
+                    <td>
+                      👥 {g.name}
+                      <div className="auth-muted">{t('groups.count', { count: g.members })}</div>
+                    </td>
+                    <td>
+                      <select
+                        value={g.access}
+                        aria-label={t('share.access')}
+                        onChange={(e) =>
+                          save({
+                            groups: groups(sharing.groups).map((x) => (x.id === g.id ? { ...x, access: e.target.value as 'view' | 'edit' } : x))
+                          })
+                        }
+                      >
+                        <option value="view">{t('share.canView')}</option>
+                        <option value="edit">{t('share.canEdit')}</option>
+                      </select>
+                    </td>
+                    <td>
+                      <button type="button" className="auth-danger" onClick={() => save({ groups: groups(sharing.groups).filter((x) => x.id !== g.id) })}>
+                        {t('share.remove')}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
               {sharing.users.map((u) => {
                 return (
                   <tr key={u.id}>
@@ -115,17 +154,32 @@ export const ShareDialog = ({ diagramId, diagramName, onClose }: { diagramId: st
             </tbody>
           </table>
         )}
-        {candidates.length > 0 && (
+        {(candidates.length > 0 || groupCandidates.length > 0) && (
           <div className="auth-inline-form">
             <select value={person} onChange={(e) => setPerson(e.target.value)} aria-label={t('share.person')}>
-              <option value="">{t('share.choosePerson')}</option>
-              {candidates.map((p) => {
-                return (
-                  <option key={p.id} value={p.id}>
-                    {p.name ? `${p.name} (${p.email})` : p.email}
-                  </option>
-                );
-              })}
+              <option value="">{t(groupCandidates.length ? 'share.choosePersonOrGroup' : 'share.choosePerson')}</option>
+              {groupCandidates.length > 0 && (
+                <optgroup label={t('share.groups')}>
+                  {groupCandidates.map((g) => {
+                    return (
+                      <option key={g.id} value={`g:${g.id}`}>
+                        👥 {g.name} ({t('groups.count', { count: g.members })})
+                      </option>
+                    );
+                  })}
+                </optgroup>
+              )}
+              {candidates.length > 0 && (
+                <optgroup label={t('share.peopleOption')}>
+                  {candidates.map((p) => {
+                    return (
+                      <option key={p.id} value={p.id}>
+                        {p.name ? `${p.name} (${p.email})` : p.email}
+                      </option>
+                    );
+                  })}
+                </optgroup>
+              )}
             </select>
             <select value={access} onChange={(e) => setAccess(e.target.value as 'view' | 'edit')} aria-label={t('share.access')}>
               <option value="view">{t('share.canView')}</option>
@@ -136,6 +190,11 @@ export const ShareDialog = ({ diagramId, diagramName, onClose }: { diagramId: st
               className="auth-primary"
               disabled={!person}
               onClick={() => {
+                if (pickedGroup) {
+                  save({ groups: [...groups(sharing.groups), { id: pickedGroup, access }] });
+                  setPerson('');
+                  return;
+                }
                 const who = sharing.people.find((p) => p.id === person);
                 // Viewers never edit, whatever is chosen here
                 const level = who?.role === 'viewer' ? 'view' : access;

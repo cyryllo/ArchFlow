@@ -149,8 +149,10 @@
         "title": "Gebruikers en instellingen",
         "tab": {
             "users": "Gebruikers",
+            "groups": "Groepen",
             "settings": "Instellingen",
-            "tokens": "Tokens"
+            "tokens": "Tokens",
+            "log": "Logboek"
         },
         "user": "Gebruiker",
         "role": "Rol",
@@ -182,7 +184,9 @@
         "lastAdmin": "ArchFlow heeft minstens één actieve beheerder nodig",
         "self": "Je kunt je eigen account niet uitschakelen, degraderen of verwijderen",
         "tokenName": "Geef het token een naam",
-        "noApi": "Toegang tot API en MCP staat niet aan voor je account"
+        "noApi": "Toegang tot API en MCP staat niet aan voor je account",
+        "groupExists": "Er bestaat al een groep met deze naam",
+        "groupName": "Geef de groep een naam"
     },
     "share": {
         "title": "‘{{name}}’ delen",
@@ -208,6 +212,100 @@
         "newLink": "Nieuwe link",
         "linkOnce": "Kopieer hem nu: hij wordt niet opnieuw getoond. Trek hem hieronder in als hij niet meer nodig is.",
         "sharedWithYou": "Met jou gedeeld",
-        "linkFailed": "Deze link werkt niet. Misschien is hij verlopen of ingetrokken."
+        "linkFailed": "Deze link werkt niet. Misschien is hij verlopen of ingetrokken.",
+        "groups": "Groepen",
+        "peopleOption": "Personen",
+        "choosePersonOrGroup": "Kies een groep of persoon…"
+    },
+    "groups": {
+        "intro": "Deel een diagram in één keer met een hele groep. Wie in de groep zit, krijgt de toegang van de groep; lezers blijven alleen kijken.",
+        "name": "Groepsnaam",
+        "namePlaceholder": "Nieuwe groep, bijv. Netwerkteam",
+        "create": "Groep maken",
+        "none": "Nog geen groepen.",
+        "count": "Leden: {{count}}",
+        "empty": "Nog niemand in deze groep.",
+        "addMember": "Aan groep toevoegen",
+        "deleteConfirm": "Groep {{name}} verwijderen? Diagrammen die met de groep gedeeld zijn, zijn dan niet meer gedeeld met de leden."
+    },
+    "audit": {
+        "everyone": "Iedereen",
+        "allActions": "Alle acties",
+        "search": "Zoeken…",
+        "searchButton": "Zoeken",
+        "downloadCsv": "CSV downloaden",
+        "empty": "Nog niets in het logboek.",
+        "when": "Wanneer",
+        "who": "Wie",
+        "what": "Wat",
+        "details": "Details",
+        "viaToken": "via token {{name}}",
+        "older": "Oudere tonen",
+        "yes": "ja",
+        "no": "nee",
+        "category": {
+            "diagram": "Diagrammen",
+            "link": "Links",
+            "auth": "Aanmeldingen",
+            "user": "Gebruikers",
+            "group": "Groepen",
+            "token": "Tokens",
+            "settings": "Instellingen"
+        },
+        "action": {
+            "diagram": {
+                "create": "Diagram gemaakt",
+                "update": "Diagram opgeslagen",
+                "rename": "Diagram hernoemd",
+                "delete": "Diagram verwijderd",
+                "sharing": "Delen gewijzigd"
+            },
+            "link": {
+                "create": "Link gemaakt",
+                "revoke": "Link ingetrokken"
+            },
+            "auth": {
+                "setup": "Beheerdersaccount gemaakt",
+                "login": "Aangemeld",
+                "loginFailed": "Mislukte aanmelding",
+                "password": "Wachtwoord gewijzigd"
+            },
+            "user": {
+                "create": "Gebruiker toegevoegd",
+                "update": "Gebruiker gewijzigd",
+                "resetPassword": "Wachtwoord gereset",
+                "delete": "Gebruiker verwijderd"
+            },
+            "group": {
+                "create": "Groep gemaakt",
+                "update": "Groep gewijzigd",
+                "delete": "Groep verwijderd"
+            },
+            "token": {
+                "create": "Token gemaakt",
+                "revoke": "Token ingetrokken"
+            },
+            "settings": {
+                "update": "Instellingen gewijzigd"
+            }
+        },
+        "field": {
+            "nodes": "elementen",
+            "visibility": "zichtbaarheid",
+            "people": "personen",
+            "groups": "groepen",
+            "expiresAt": "verloopt",
+            "scope": "bereik",
+            "owner": "eigenaar",
+            "role": "rol",
+            "apiAccess": "API en MCP",
+            "name": "naam",
+            "disabled": "uitgeschakeld",
+            "publicAccess": "openbare toegang",
+            "apiAccessForAll": "API voor iedereen",
+            "members": "leden",
+            "added": "toegevoegd",
+            "removed": "verwijderd"
+        }
     }
 }

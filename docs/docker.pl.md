@@ -126,7 +126,7 @@ Od wersji 0.9.0 ArchFlow w Dockerze może wymagać logowania. Włącza je `compo
 
 | Rola | Może |
 |---|---|
-| Administrator | Wszystko, plus użytkownicy i ustawienia (☰ → *Użytkownicy i ustawienia*) |
+| Administrator | Wszystko, plus użytkownicy, grupy, ustawienia i dziennik zmian (☰ → *Użytkownicy i ustawienia*) |
 | Edytor | Tworzyć, zmieniać i usuwać diagramy |
 | Czytelnik | Otwierać diagramy bez ich zmieniania |
 
@@ -139,10 +139,22 @@ Każdy zalogowany widzi wszystkie diagramy *zespołu*, a *prywatne* tylko wtedy,
 **Udostępnianie diagramu** (0.9.1). W *Moich diagramach* autor diagramu albo administrator klika *Udostępnij*:
 - **Zespół** (domyślnie): widzą go wszyscy zalogowani, a edytorzy mogą go zmieniać.
 - **Prywatny**: tylko autor, administratorzy i osoby dodane w oknie.
-- **Osoby**: każda z *Może oglądać* albo *Może edytować*. Czytelnik może tylko oglądać, niezależnie od wyboru.
+- **Osoby i grupy**: każda z *Może oglądać* albo *Może edytować*. Czytelnik może tylko oglądać, niezależnie od wyboru.
 - **Linki**: każdy, kto ma link, zobaczy diagram tylko do odczytu, bez konta. Link może wygasnąć po 7, 30 albo 90 dniach i można go w każdej chwili unieważnić. Przy logowaniu linki zastępują stare adresy `/display/<nazwa>`, które wymagają teraz zalogowania.
 
 *Moje diagramy* oznaczają diagramy prywatne, udostępnione Tobie i takie, które możesz tylko oglądać.
+
+**Grupy** (0.9.9). W zakładce *Grupy* w ☰ → *Użytkownicy i ustawienia* administrator tworzy grupy (np. *Zespół sieci*) i dodaje do nich osoby. W oknie *Udostępnij* można wtedy udostępnić diagram całej grupie, z prawem *Może oglądać* albo *Może edytować*:
+- Kto dołączy do grupy później, też dostaje ten dostęp, a kto z niej wyjdzie, traci go.
+- Gdy ktoś ma dostęp na kilka sposobów (bezpośrednio i przez grupy), liczy się najszerszy.
+- Usunięcie grupy kończy dostęp, który dawała; diagramy zostają.
+
+**Dziennik zmian** (0.9.9). Zakładka *Dziennik* pokazuje, kto co zrobił i kiedy:
+- logowania i nieudane próby logowania;
+- utworzenie, zapis, zmianę nazwy i usunięcie diagramów, zmiany udostępniania, utworzenie i unieważnienie linków;
+- zmiany użytkowników, grup, tokenów i ustawień.
+
+Zmiany zrobione przez asystentów AI albo skrypty pokazują nazwę tokenu. Dziennik można filtrować po osobie, rodzaju działania albo tekście i pobrać w całości jako CSV. Zawiera e-maile i imiona, nigdy hasła ani tokeny. Jest w `.archflow/audit.log` w katalogu z diagramami. Po przekroczeniu 5 MB plik dostaje nazwę `audit.log.1`, więc zostaje mniej więcej ostatnie 5–10 MB historii. ArchFlow bez logowania nie prowadzi dziennika.
 
 **Tokeny dla asystentów AI i skryptów.**
 - Każdy użytkownik tworzy własne tokeny w *Konto* → *Tokeny*: tylko do odczytu albo do odczytu i zmian, z opcjonalną datą wygaśnięcia. Token działa z uprawnieniami właściciela.
@@ -158,14 +170,14 @@ Każdy zalogowany widzi wszystkie diagramy *zespołu*, a *prywatne* tylko wtedy,
 
 **HTTPS.** We własnej sieci logowanie działa przez zwykłe HTTP. Przez internet wystaw ArchFlow za reverse proxy z HTTPS, np. Nginx Proxy Manager. Proxy musi przekazywać `X-Forwarded-Proto` (większość to robi), żeby ciasteczko logowania było oznaczone jako bezpieczne. Nie dokładaj zabezpieczenia hasłem w samym proxy (basic auth): zajmuje ten sam nagłówek `Authorization`, którego potrzebują tokeny.
 
-**Gdzie są konta.** W `.archflow/auth.json` w katalogu z diagramami. Hasła są zapisane jako skróty scrypt, a tokeny jako skróty SHA-256. Rób kopię tego pliku razem z diagramami.
+**Gdzie są konta.** Konta, grupy i ustawienia są w `.archflow/auth.json` w katalogu z diagramami, a dziennik obok, w `.archflow/audit.log`. Hasła są zapisane jako skróty scrypt, a tokeny jako skróty SHA-256. Rób kopię katalogu `.archflow` razem z diagramami.
 
 **Zgubione hasło jedynego administratora?**
 1. Zatrzymaj kontener.
 2. Usuń `.archflow/auth.json` z katalogu z diagramami (może być potrzebne `sudo`).
 3. Uruchom kontener ponownie i utwórz administratora od nowa.
 
-Diagramy zostają. Konta i tokeny przepadają i trzeba je dodać ponownie.
+Diagramy i dziennik zostają. Konta, grupy i tokeny przepadają i trzeba je dodać ponownie.
 
 ## Konfiguracja
 

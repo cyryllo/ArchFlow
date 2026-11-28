@@ -149,8 +149,10 @@
         "title": "Użytkownicy i ustawienia",
         "tab": {
             "users": "Użytkownicy",
+            "groups": "Grupy",
             "settings": "Ustawienia",
-            "tokens": "Tokeny"
+            "tokens": "Tokeny",
+            "log": "Dziennik"
         },
         "user": "Użytkownik",
         "role": "Rola",
@@ -182,7 +184,9 @@
         "lastAdmin": "ArchFlow potrzebuje co najmniej jednego aktywnego administratora",
         "self": "Nie możesz wyłączyć, zdegradować ani usunąć własnego konta",
         "tokenName": "Nadaj tokenowi nazwę",
-        "noApi": "Dostęp do API i MCP nie jest włączony dla Twojego konta"
+        "noApi": "Dostęp do API i MCP nie jest włączony dla Twojego konta",
+        "groupExists": "Grupa o tej nazwie już istnieje",
+        "groupName": "Nadaj grupie nazwę"
     },
     "share": {
         "title": "Udostępnij „{{name}}”",
@@ -208,6 +212,100 @@
         "newLink": "Nowy link",
         "linkOnce": "Skopiuj go teraz: nie zobaczysz go ponownie. Gdy nie będzie potrzebny, unieważnij go poniżej.",
         "sharedWithYou": "Udostępniony Tobie",
-        "linkFailed": "Ten link nie działa. Mógł wygasnąć albo zostać unieważniony."
+        "linkFailed": "Ten link nie działa. Mógł wygasnąć albo zostać unieważniony.",
+        "groups": "Grupy",
+        "peopleOption": "Osoby",
+        "choosePersonOrGroup": "Wybierz grupę lub osobę…"
+    },
+    "groups": {
+        "intro": "Udostępnij diagram całej grupie naraz. Każdy w grupie dostaje dostęp, jaki nadasz grupie; czytelnicy nadal tylko oglądają.",
+        "name": "Nazwa grupy",
+        "namePlaceholder": "Nowa grupa, np. Zespół sieci",
+        "create": "Utwórz grupę",
+        "none": "Nie ma jeszcze grup.",
+        "count": "Członkowie: {{count}}",
+        "empty": "Nikogo jeszcze nie ma w tej grupie.",
+        "addMember": "Dodaj do grupy",
+        "deleteConfirm": "Usunąć grupę {{name}}? Diagramy udostępnione grupie przestaną być udostępnione jej członkom."
+    },
+    "audit": {
+        "everyone": "Wszyscy",
+        "allActions": "Wszystkie działania",
+        "search": "Szukaj…",
+        "searchButton": "Szukaj",
+        "downloadCsv": "Pobierz CSV",
+        "empty": "W dzienniku jeszcze nic nie ma.",
+        "when": "Kiedy",
+        "who": "Kto",
+        "what": "Co",
+        "details": "Szczegóły",
+        "viaToken": "przez token {{name}}",
+        "older": "Pokaż starsze",
+        "yes": "tak",
+        "no": "nie",
+        "category": {
+            "diagram": "Diagramy",
+            "link": "Linki",
+            "auth": "Logowania",
+            "user": "Użytkownicy",
+            "group": "Grupy",
+            "token": "Tokeny",
+            "settings": "Ustawienia"
+        },
+        "action": {
+            "diagram": {
+                "create": "Utworzył(a) diagram",
+                "update": "Zapisał(a) diagram",
+                "rename": "Zmienił(a) nazwę diagramu",
+                "delete": "Usunął(-ęła) diagram",
+                "sharing": "Zmienił(a) udostępnianie"
+            },
+            "link": {
+                "create": "Utworzył(a) link",
+                "revoke": "Unieważnił(a) link"
+            },
+            "auth": {
+                "setup": "Utworzył(a) konto administratora",
+                "login": "Zalogował(a) się",
+                "loginFailed": "Nieudane logowanie",
+                "password": "Zmienił(a) hasło"
+            },
+            "user": {
+                "create": "Dodał(a) użytkownika",
+                "update": "Zmienił(a) użytkownika",
+                "resetPassword": "Zresetował(a) hasło",
+                "delete": "Usunął(-ęła) użytkownika"
+            },
+            "group": {
+                "create": "Utworzył(a) grupę",
+                "update": "Zmienił(a) grupę",
+                "delete": "Usunął(-ęła) grupę"
+            },
+            "token": {
+                "create": "Utworzył(a) token",
+                "revoke": "Unieważnił(a) token"
+            },
+            "settings": {
+                "update": "Zmienił(a) ustawienia"
+            }
+        },
+        "field": {
+            "nodes": "elementy",
+            "visibility": "widoczność",
+            "people": "osoby",
+            "groups": "grupy",
+            "expiresAt": "wygasa",
+            "scope": "zakres",
+            "owner": "właściciel",
+            "role": "rola",
+            "apiAccess": "API i MCP",
+            "name": "nazwa",
+            "disabled": "wyłączone",
+            "publicAccess": "dostęp publiczny",
+            "apiAccessForAll": "API dla wszystkich",
+            "members": "członkowie",
+            "added": "dodani",
+            "removed": "usunięci"
+        }
     }
 }
