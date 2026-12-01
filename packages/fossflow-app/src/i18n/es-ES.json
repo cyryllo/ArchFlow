@@ -42,7 +42,7 @@
             "recommendedTitle": "Recomendado",
             "recommendedMessage": "Es la mejor manera de guardar tu trabajo de forma permanente.",
             "noteMessage": "Los archivos JSON exportados se pueden importar más tarde o compartir con otras personas.",
-            "btnDownload": "Descargar JSON",
+            "btnDownload": "Guardar JSON",
             "btnCancel": "Cancelar"
         },
         "readOnly": {
@@ -90,7 +90,9 @@
         "storageFull": "¡Almacenamiento lleno! Abriendo el gestor de almacenamiento...",
         "autoSaveFailed": "¡Almacenamiento lleno! Usa el gestor de almacenamiento para liberar espacio.",
         "beforeUnload": "Tienes cambios sin guardar. ¿Seguro que quieres salir?",
-        "quotaExceeded": "Se ha superado la cuota de almacenamiento. Exporta los diagramas importantes y libera espacio."
+        "quotaExceeded": "Se ha superado la cuota de almacenamiento. Exporta los diagramas importantes y libera espacio.",
+        "fileSaved": "Se guardó {{name}}",
+        "fileSaveFailed": "No se pudo guardar {{name}}"
     },
     "auth": {
         "loginTitle": "Iniciar sesión en ArchFlow",

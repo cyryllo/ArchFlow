@@ -42,7 +42,7 @@
             "recommendedTitle": "Doporučeno",
             "recommendedMessage": "Toto je nejlepší způsob, jak práci trvale uložit.",
             "noteMessage": "Exportované soubory JSON lze později importovat nebo sdílet s ostatními.",
-            "btnDownload": "Stáhnout JSON",
+            "btnDownload": "Uložit JSON",
             "btnCancel": "Zrušit"
         },
         "readOnly": {
@@ -90,7 +90,9 @@
         "storageFull": "Úložiště je plné! Otevírá se správce úložiště...",
         "autoSaveFailed": "Úložiště je plné! Uvolněte místo ve správci úložiště.",
         "beforeUnload": "Máte neuložené změny. Opravdu chcete odejít?",
-        "quotaExceeded": "Kvóta úložiště byla překročena. Exportujte důležité diagramy a uvolněte místo."
+        "quotaExceeded": "Kvóta úložiště byla překročena. Exportujte důležité diagramy a uvolněte místo.",
+        "fileSaved": "Soubor {{name}} uložen",
+        "fileSaveFailed": "Soubor {{name}} se nepodařilo uložit"
     },
     "auth": {
         "loginTitle": "Přihlášení do ArchFlow",

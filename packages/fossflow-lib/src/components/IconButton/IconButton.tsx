@@ -28,8 +28,9 @@ export const IconButton = ({
       return 'grey.200';
     }
 
+    // Unavailable (e.g. nothing to undo): faded, lighter than the others
     if (disabled) {
-      return 'grey.800';
+      return 'grey.300';
     }
 
     return 'grey.500';
@@ -46,7 +47,9 @@ export const IconButton = ({
     >
       <Button
         variant="text"
-        onClick={onClick}
+        // Not the button's own `disabled`: the tooltip still has to work
+        onClick={disabled ? undefined : onClick}
+        aria-disabled={disabled || undefined}
         aria-label={name}
         aria-pressed={isActive}
         sx={{
@@ -57,6 +60,7 @@ export const IconButton = ({
           maxWidth: '100%',
           minWidth: 'auto',
           bgcolor: isActive ? 'primary.light' : undefined,
+          cursor: disabled ? 'default' : undefined,
           p: 0,
           m: 0
         }}

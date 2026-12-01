@@ -42,7 +42,7 @@
             "recommendedTitle": "Aanbevolen",
             "recommendedMessage": "Dit is de beste manier om je werk blijvend op te slaan.",
             "noteMessage": "Geëxporteerde JSON-bestanden kun je later importeren of met anderen delen.",
-            "btnDownload": "JSON downloaden",
+            "btnDownload": "JSON opslaan",
             "btnCancel": "Annuleren"
         },
         "readOnly": {
@@ -90,7 +90,9 @@
         "storageFull": "Opslag vol! Opslagbeheer wordt geopend...",
         "autoSaveFailed": "Opslag vol! Maak ruimte vrij via opslagbeheer.",
         "beforeUnload": "Je hebt niet-opgeslagen wijzigingen. Weet je zeker dat je wilt vertrekken?",
-        "quotaExceeded": "Opslagquotum overschreden. Exporteer belangrijke diagrammen en maak ruimte vrij."
+        "quotaExceeded": "Opslagquotum overschreden. Exporteer belangrijke diagrammen en maak ruimte vrij.",
+        "fileSaved": "{{name}} opgeslagen",
+        "fileSaveFailed": "{{name}} kon niet worden opgeslagen"
     },
     "auth": {
         "loginTitle": "Inloggen bij ArchFlow",

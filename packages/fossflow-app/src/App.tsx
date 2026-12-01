@@ -751,6 +751,30 @@ function EditorPage() {
     };
   }, [hasUnsavedChanges]);
 
+  // Desktop app: a short note once an exported file is really on disk
+  const [toast, setToast] = useState<{ text: string; error: boolean } | null>(null);
+  useEffect(() => {
+    const api = (window as any).electronAPI;
+    if (!api?.onDownloadDone) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const off = api.onDownloadDone((info: { state: string; name: string }) => {
+      if (info.state === 'cancelled') return;
+      const ok = info.state === 'completed';
+      setToast({
+        text: t(ok ? 'alert.fileSaved' : 'alert.fileSaveFailed', { name: info.name }),
+        error: !ok
+      });
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        setToast(null);
+      }, 4000);
+    });
+    return () => {
+      clearTimeout(timer);
+      off?.();
+    };
+  }, [t]);
+
   // "Save" (top bar, ☰ menu, Ctrl+S): quick-save the open diagram, or ask
   // for a name when it has never been saved
   const handleSave = async () => {
@@ -949,6 +973,12 @@ function EditorPage() {
 
   return (
     <div className="App">
+      {toast && (
+        <div className={`app-toast${toast.error ? ' is-error' : ''}`} role="status">
+          {toast.error ? '⚠ ' : '✓ '}
+          {toast.text}
+        </div>
+      )}
       <div className="toolbar">
         {/* Slim top bar: diagram name + save state, then Save and My diagrams.
             Everything else (new diagram, export, language...) is in the ☰ menu. */}

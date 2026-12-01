@@ -90,11 +90,26 @@ export const ExportImageDialog = ({ onClose, quality = 1.5 }: Props) => {
     return getUnprojectedBounds();
   }, [getUnprojectedBounds]);
 
+  // The canvas is locked while the dialog is open; closing it brings back
+  // the tool that was active (it used to stay locked, with no tool lit)
+  const currentMode = useUiStateStore((state) => state.mode);
+  const modeOnOpen = useRef(currentMode);
   useEffect(() => {
+    const previous = modeOnOpen.current;
     uiStateActions.setMode({
       type: 'INTERACTIONS_DISABLED',
       showCursor: false
     });
+    return () => {
+      const midGesture =
+        previous.type === 'INTERACTIONS_DISABLED' ||
+        previous.type === 'DRAG_ITEMS' ||
+        previous.type === 'RECTANGLE.TRANSFORM' ||
+        (previous.type === 'PAN' && previous.returnTo !== undefined);
+      uiStateActions.setMode(
+        midGesture ? { type: 'CURSOR', showCursor: true, mousedownItem: null } : previous
+      );
+    };
   }, [uiStateActions]);
 
   const [transparentBackground, setTransparentBackground] = useState(false);
@@ -411,8 +426,11 @@ export const ExportImageDialog = ({ onClose, quality = 1.5 }: Props) => {
       'image/png;charset=utf-8'
     );
 
-    downloadFileUtil(data, generateGenericFilename('png'));
-  }, [imageData, croppedImageData]);
+    downloadFileUtil(data, generateGenericFilename('png', model.title));
+    // Like the JSON export: the dialog's job is done once the file is handed
+    // over (the browser or the desktop app's save dialog takes it from here)
+    onClose();
+  }, [imageData, croppedImageData, onClose, model.title]);
 
   const displayImage = croppedImageData || imageData;
 

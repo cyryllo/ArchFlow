@@ -339,7 +339,7 @@ const locale: LocaleProps = {
     "applyCrop": "Застосувати обрізку",
     "clearSelection": "Скинути виділення",
     "cancel": "Скасувати",
-    "download": "Завантажити PNG",
+    "download": "Зберегти PNG",
     "error": "Не вдалося експортувати зображення",
     "pickColor": "Узяти колір з екрана",
     "editorUnavailable": "Текстовий редактор тимчасово недоступний"

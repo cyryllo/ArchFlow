@@ -42,7 +42,7 @@
             "recommendedTitle": "Empfohlen",
             "recommendedMessage": "So speichern Sie Ihre Arbeit am besten dauerhaft.",
             "noteMessage": "Exportierte JSON-Dateien können später importiert oder mit anderen geteilt werden.",
-            "btnDownload": "JSON herunterladen",
+            "btnDownload": "JSON speichern",
             "btnCancel": "Abbrechen"
         },
         "readOnly": {
@@ -90,7 +90,9 @@
         "storageFull": "Speicher voll! Die Speicherverwaltung wird geöffnet...",
         "autoSaveFailed": "Speicher voll! Bitte geben Sie in der Speicherverwaltung Platz frei.",
         "beforeUnload": "Sie haben ungespeicherte Änderungen. Möchten Sie die Seite wirklich verlassen?",
-        "quotaExceeded": "Speicherkontingent überschritten. Bitte exportieren Sie wichtige Diagramme und geben Sie Platz frei."
+        "quotaExceeded": "Speicherkontingent überschritten. Bitte exportieren Sie wichtige Diagramme und geben Sie Platz frei.",
+        "fileSaved": "{{name}} gespeichert",
+        "fileSaveFailed": "{{name}} konnte nicht gespeichert werden"
     },
     "auth": {
         "loginTitle": "Bei ArchFlow anmelden",

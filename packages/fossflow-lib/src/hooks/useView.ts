@@ -22,7 +22,8 @@ export const useView = () => {
         ctx: { viewId, state: { model, scene: INITIAL_SCENE_STATE } }
       });
 
-      sceneActions.set(newState.scene);
+      // Switching or loading a view isn't an editing step of its own
+      sceneActions.set(newState.scene, true);
       uiStateActions.setView(viewId);
     },
     [uiStateActions, sceneActions]

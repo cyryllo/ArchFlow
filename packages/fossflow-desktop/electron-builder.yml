@@ -32,6 +32,8 @@ linux:
   icon: build/icon.png
   category: Graphics
   executableName: archflow
+  # First line of the .deb "Description:" (what `apt search` shows)
+  synopsis: Isometric diagram editor for system and network architecture
 appImage:
   artifactName: "${productName}-${version}-x86_64.${ext}"
 deb:

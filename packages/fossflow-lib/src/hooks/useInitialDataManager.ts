@@ -10,6 +10,7 @@ import {
 } from 'src/utils';
 import * as reducers from 'src/stores/reducers';
 import { useModelStore } from 'src/stores/modelStore';
+import { useSceneStore } from 'src/stores/sceneStore';
 import { useView } from 'src/hooks/useView';
 import { useUiStateStore } from 'src/stores/uiStateStore';
 import { modelSchema } from 'src/schemas/model';
@@ -28,6 +29,9 @@ export const useInitialDataManager = () => {
   });
   const editorMode = useUiStateStore((state) => {
     return state.editorMode;
+  });
+  const sceneActions = useSceneStore((state) => {
+    return state.actions;
   });
   const { changeView } = useView();
 
@@ -50,6 +54,30 @@ export const useInitialDataManager = () => {
         if (prevConnectors === newConnectors && prevItems === newItems &&
             prevIcons === newIcons && prevColors === newColors) {
           // Data hasn't actually changed, skip reload
+          return;
+        }
+      }
+
+      // The host app may hand the editor its own current state back as
+      // initialData (ArchFlow keeps it to survive a remount). Reloading that
+      // would add an undo step and drop everything Redo could bring back, so
+      // skip it when it's what the editor already shows.
+      if (prevInitialData.current && editorMode !== 'NON_INTERACTIVE') {
+        const current = model.actions.get();
+        const iconKeys = (icons: InitialData['icons'] = []) => {
+          return icons
+            .map((icon) => {
+              return `${icon.id}|${icon.name}|${icon.collection ?? ''}`;
+            })
+            .join(',');
+        };
+        if (
+          JSON.stringify(current.items) === JSON.stringify(_initialData.items) &&
+          JSON.stringify(current.views) === JSON.stringify(_initialData.views) &&
+          JSON.stringify(current.colors) === JSON.stringify(_initialData.colors) &&
+          iconKeys(current.icons) === iconKeys(_initialData.icons)
+        ) {
+          prevInitialData.current = _initialData;
           return;
         }
       }
@@ -114,6 +142,11 @@ export const useInitialDataManager = () => {
 
       changeView(view.value.id, initialData);
 
+      // A freshly loaded diagram starts with an empty history: Undo must not
+      // take it back to whatever was on the canvas before
+      model.actions.clearHistory();
+      sceneActions.clearHistory();
+
       if (initialData.fitToView) {
         const rendererSize = rendererEl?.getBoundingClientRect();
 
@@ -143,7 +176,7 @@ export const useInitialDataManager = () => {
 
       setIsReady(true);
     },
-    [changeView, model.actions, rendererEl, uiStateActions, editorMode]
+    [changeView, model.actions, sceneActions, rendererEl, uiStateActions, editorMode]
   );
 
   const clear = useCallback(() => {

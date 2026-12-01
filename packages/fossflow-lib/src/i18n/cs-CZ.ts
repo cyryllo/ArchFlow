@@ -339,7 +339,7 @@ const locale: LocaleProps = {
     "applyCrop": "Použít ořez",
     "clearSelection": "Zrušit výběr",
     "cancel": "Zrušit",
-    "download": "Stáhnout PNG",
+    "download": "Uložit PNG",
     "error": "Obrázek se nepodařilo exportovat",
     "pickColor": "Nabrat barvu z obrazovky",
     "editorUnavailable": "Textový editor je dočasně nedostupný"

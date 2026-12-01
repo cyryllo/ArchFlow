@@ -2,6 +2,7 @@ import { renderHook, act } from '@testing-library/react';
 import { useInitialDataManager } from '../useInitialDataManager';
 import { InitialData } from 'src/types';
 import * as modelStoreModule from 'src/stores/modelStore';
+import * as sceneStoreModule from 'src/stores/sceneStore';
 import * as uiStateStoreModule from 'src/stores/uiStateStore';
 import * as useViewModule from 'src/hooks/useView';
 
@@ -24,6 +25,7 @@ afterAll(() => {
 
 // Mock dependencies
 jest.mock('src/stores/modelStore');
+jest.mock('src/stores/sceneStore');
 jest.mock('src/stores/uiStateStore');
 jest.mock('src/hooks/useView');
 jest.mock('src/schemas/model', () => ({
@@ -44,11 +46,17 @@ describe('useInitialDataManager - Orphaned Connector Handling', () => {
     // Setup mock model store
     mockModelStore = {
       actions: {
-        set: jest.fn()
+        set: jest.fn(),
+        get: jest.fn(() => mockModelStore),
+        clearHistory: jest.fn()
       },
       icons: [],
       colors: []
     };
+    const mockSceneStore = { actions: { set: jest.fn(), clearHistory: jest.fn() } };
+    (sceneStoreModule.useSceneStore as jest.Mock).mockImplementation((selector) => {
+      return typeof selector === 'function' ? selector(mockSceneStore) : mockSceneStore;
+    });
     (modelStoreModule.useModelStore as jest.Mock).mockImplementation((selector) => {
       if (typeof selector === 'function') {
         return selector(mockModelStore);

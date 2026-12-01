@@ -3,8 +3,16 @@ import FileSaver from 'file-saver';
 import { Model, Size } from '../types';
 import { icons as availableIcons } from '../examples/initialData';
 
-export const generateGenericFilename = (extension: string) => {
-  return `isoflow-export-${new Date().toISOString()}.${extension}`;
+// "<diagram title>-<date>.<ext>", safe on every system (no : / \ * ? " < > |)
+export const generateGenericFilename = (extension: string, title?: string) => {
+  const name =
+    (title || '')
+      .replace(/[\\/:*?"<>|]+/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 80) || 'diagram';
+  const date = new Date().toISOString().split('T')[0];
+  return `${name}-${date}.${extension}`;
 };
 
 export const base64ToBlob = (
@@ -163,7 +171,7 @@ export const exportAsJSON = (model: Model) => {
     type: 'application/json;charset=utf-8'
   });
 
-  downloadFile(data, generateGenericFilename('json'));
+  downloadFile(data, generateGenericFilename('json', model.title));
 };
 
 export const exportAsCompactJSON = (model: Model) => {
@@ -172,7 +180,7 @@ export const exportAsCompactJSON = (model: Model) => {
     type: 'application/json;charset=utf-8'
   });
 
-  downloadFile(data, generateGenericFilename('compact.json'));
+  downloadFile(data, generateGenericFilename('compact.json', model.title));
 };
 
 export const exportAsImage = async (

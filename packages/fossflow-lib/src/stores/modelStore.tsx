@@ -51,10 +51,14 @@ const initialState = () => {
   return createStore<ModelStoreWithHistory>((set, get) => {
     const initialModel = { ...INITIAL_DATA };
 
+    // History keeps snapshots of the state *before* each change in `past`
+    // and the states undone in `future`; the live state is the present.
+    // (It used to store the previous snapshot as `present` and never the
+    // live state, so Redo had nothing to go back to.)
     const saveToHistory = () => {
       set((state) => {
-        const currentModel = extractModelData(state);
-        const newPast = [...state.history.past, state.history.present];
+        const current = extractModelData(state);
+        const newPast = [...state.history.past, current];
 
         // Limit history size to prevent memory issues
         if (newPast.length > state.history.maxHistorySize) {
@@ -66,8 +70,8 @@ const initialState = () => {
           history: {
             ...state.history,
             past: newPast,
-            present: currentModel,
-            future: [] // Clear future when new action is performed
+            present: current,
+            future: [] // A new change drops whatever was undone
           }
         };
       });
@@ -81,13 +85,14 @@ const initialState = () => {
       const newPast = history.past.slice(0, history.past.length - 1);
 
       set((state) => {
+        const current = extractModelData(state);
         return {
           ...previous,
           history: {
             ...state.history,
             past: newPast,
             present: previous,
-            future: [state.history.present, ...state.history.future]
+            future: [current, ...state.history.future]
           }
         };
       });
@@ -103,11 +108,12 @@ const initialState = () => {
       const newFuture = history.future.slice(1);
 
       set((state) => {
+        const current = extractModelData(state);
         return {
           ...next,
           history: {
             ...state.history,
-            past: [...state.history.past, state.history.present],
+            past: [...state.history.past, current],
             present: next,
             future: newFuture
           }

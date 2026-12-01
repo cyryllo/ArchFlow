@@ -42,7 +42,7 @@
             "recommendedTitle": "Zalecane",
             "recommendedMessage": "To najlepszy sposób na trwałe zapisanie swojej pracy.",
             "noteMessage": "Wyeksportowane pliki JSON można później zaimportować lub udostępnić innym osobom.",
-            "btnDownload": "Pobierz plik JSON",
+            "btnDownload": "Zapisz plik JSON",
             "btnCancel": "Anuluj"
         },
         "readOnly": {
@@ -90,7 +90,9 @@
         "storageFull": "Dysk pełny! Otwieranie menadżera dysku aplikacji...",
         "autoSaveFailed": "Dysk pełny! Użyj Menedżera dysku, aby zwolnić miejsce.",
         "beforeUnload": "Masz niezapisane zmiany. Czy na pewno chcesz wyjść?",
-        "quotaExceeded": "Przekroczono limit miejsca na dysku. Proszę wyeksportować ważne diagramy i zwolnić trochę miejsca."
+        "quotaExceeded": "Przekroczono limit miejsca na dysku. Proszę wyeksportować ważne diagramy i zwolnić trochę miejsca.",
+        "fileSaved": "Zapisano plik {{name}}",
+        "fileSaveFailed": "Nie udało się zapisać pliku {{name}}"
     },
     "auth": {
         "loginTitle": "Zaloguj się do ArchFlow",

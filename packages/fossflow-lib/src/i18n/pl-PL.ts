@@ -340,7 +340,7 @@ const locale: LocaleProps = {
     applyCrop: "Przytnij",
     clearSelection: "Wyczyść zaznaczenie",
     cancel: "Anuluj",
-    download: "Pobierz PNG",
+    download: "Zapisz PNG",
     error: "Nie udało się wyeksportować obrazu",
     pickColor: "Pobierz kolor z ekranu",
     editorUnavailable: "Edytor tekstu jest chwilowo niedostępny"

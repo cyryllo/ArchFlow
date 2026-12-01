@@ -1,5 +1,5 @@
 import { Model, Size } from '../types';
-export declare const generateGenericFilename: (extension: string) => string;
+export declare const generateGenericFilename: (extension: string, title?: string) => string;
 export declare const base64ToBlob: (base64: string, contentType: string, sliceSize?: number) => Blob;
 export declare const downloadFile: (data: Blob, filename: string) => void;
 export declare const transformToCompactFormat: (model: Model) => {

@@ -53,6 +53,16 @@ chmod +x ArchFlow-*-x86_64.AppImage
 ./ArchFlow-*-x86_64.AppImage
 ```
 
+### Install from the APT repository (Debian, Ubuntu and derivatives)
+
+```bash
+curl -fsSLo /tmp/cyryllo-archive-keyring.deb https://deb.cyryllo.pl/cyryllo-archive-keyring.deb
+sudo apt install /tmp/cyryllo-archive-keyring.deb
+sudo apt update && sudo apt install archflow
+```
+
+Updates arrive with regular system updates. Other programs: https://deb.cyryllo.pl
+
 The Windows installer isn't code-signed yet, so SmartScreen may warn you the first time: click **More info → Run anyway**. Prefer the browser? [Try the live demo](https://cyryllo.github.io/ArchFlow/app/) or [run it with Docker](#-run-with-docker).
 
 ## 🐳 Run with Docker

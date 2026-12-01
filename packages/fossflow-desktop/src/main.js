@@ -75,11 +75,54 @@ const DIALOG_STRINGS = {
   }
 };
 let currentLanguage = 'en-US';
+// The folder the last export went to, offered again next time
+let lastSaveDir = null;
 
 ipcMain.on('language-changed', (event, lang) => {
   if (DIALOG_STRINGS[lang]) {
     currentLanguage = lang;
   }
+});
+
+// After the page's own alert() or confirm(), Electron can leave the window
+// without keyboard focus: everything looks normal, but typing into a field
+// does nothing until the window is switched away from and back. So the
+// preload sends alert() and confirm() here, and after every dialog the
+// keyboard goes back to the page.
+const refocus = (win) => {
+  if (win && !win.isDestroyed()) win.webContents.focus();
+};
+
+const showPageDialog = (event, message, confirm) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const strings = DIALOG_STRINGS[currentLanguage] || DIALOG_STRINGS['en-US'];
+  dialog
+    .showMessageBox(win, {
+      type: confirm ? 'question' : 'info',
+      buttons: confirm ? ['OK', strings.cancel] : ['OK'],
+      defaultId: 0,
+      cancelId: confirm ? 1 : 0,
+      noLink: true,
+      title: 'ArchFlow',
+      message: String(message ?? '')
+    })
+    .then(({ response }) => {
+      event.returnValue = confirm ? response === 0 : true;
+    })
+    .catch(() => {
+      event.returnValue = false;
+    })
+    .finally(() => {
+      refocus(win);
+    });
+};
+
+ipcMain.on('dialog:alert', (event, message) => {
+  showPageDialog(event, message, false);
+});
+
+ipcMain.on('dialog:confirm', (event, message) => {
+  showPageDialog(event, message, true);
 });
 
 protocol.registerSchemesAsPrivileged([
@@ -234,19 +277,29 @@ function createWindow() {
 
     if (choice === 0) {
       event.preventDefault();
+    } else {
+      refocus(win);
     }
   });
 
+  // Exports (PNG, JSON) arrive as downloads. Electron asks where to save
+  // them with its own dialog, starting in the folder used last time (or
+  // Documents), and the page is told how it went so it can say so.
   win.webContents.session.on('will-download', (event, item) => {
-    const savePath = dialog.showSaveDialogSync(win, {
-      defaultPath: path.join(app.getPath('documents'), item.getFilename())
+    item.setSaveDialogOptions({
+      defaultPath: path.join(lastSaveDir || app.getPath('documents'), item.getFilename())
     });
-
-    if (savePath) {
-      item.setSavePath(savePath);
-    } else {
-      item.cancel();
-    }
+    item.once('done', (doneEvent, state) => {
+      const savePath = item.getSavePath();
+      if (state === 'completed' && savePath) lastSaveDir = path.dirname(savePath);
+      if (!win.isDestroyed()) {
+        win.webContents.send('download:done', {
+          state,
+          name: savePath ? path.basename(savePath) : item.getFilename()
+        });
+      }
+      refocus(win);
+    });
   });
 
   win.loadURL(`${APP_SCHEME}://bundle/`);

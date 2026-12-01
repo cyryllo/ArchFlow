@@ -1,8 +1,8 @@
 {
   "name": "fossflow-desktop",
-  "version": "0.9.9",
+  "version": "1.0.0",
   "private": true,
-  "description": "Desktop (Electron) distribution of ArchFlow",
+  "description": "ArchFlow draws isometric (3D-looking) diagrams of systems, networks, cloud infrastructure and business processes. Diagrams are kept as files on your computer, and AI assistants can draw them through the archflow-mcp server.",
   "main": "src/main.js",
   "homepage": "https://github.com/cyryllo/ArchFlow",
   "author": "Cyryl Sochacki <cyrylsochacki@gmail.com>",
