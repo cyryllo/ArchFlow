@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import fs from 'fs/promises';
+import { readFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -13,6 +14,7 @@ dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const VERSION = JSON.parse(readFileSync(path.join(__dirname, 'package.json'), 'utf8')).version;
 
 const app = express();
 const PORT = process.env.BACKEND_PORT || 3001;
@@ -20,7 +22,6 @@ const PORT = process.env.BACKEND_PORT || 3001;
 // Configuration from environment variables
 const STORAGE_ENABLED = process.env.ENABLE_SERVER_STORAGE === 'true';
 const STORAGE_PATH = process.env.STORAGE_PATH || '/data/diagrams';
-const ENABLE_GIT_BACKUP = process.env.ENABLE_GIT_BACKUP === 'true';
 // Logins (AUTH_MODE=local) protect server storage, so they need it
 const AUTH_MODE = process.env.AUTH_MODE === 'local' && STORAGE_ENABLED ? 'local' : 'none';
 if (process.env.AUTH_MODE === 'local' && !STORAGE_ENABLED) {
@@ -52,8 +53,7 @@ app.use('/api/admin', auth.adminRouter);
 app.get('/api/storage/status', (req, res) => {
   res.json({
     enabled: STORAGE_ENABLED,
-    gitBackup: ENABLE_GIT_BACKUP,
-    version: '1.0.0',
+    version: VERSION,
     auth: auth.status()
   });
 });
@@ -94,6 +94,5 @@ app.listen(PORT, () => {
   console.log(`Server storage: ${STORAGE_ENABLED ? 'ENABLED' : 'DISABLED'}`);
   if (STORAGE_ENABLED) {
     console.log(`Storage path: ${STORAGE_PATH}`);
-    console.log(`Git backup: ${ENABLE_GIT_BACKUP ? 'ENABLED' : 'DISABLED'}`);
   }
 });

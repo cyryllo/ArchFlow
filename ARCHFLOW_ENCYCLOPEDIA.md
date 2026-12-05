@@ -142,7 +142,7 @@ The backend package provides server-side storage capabilities, allowing diagrams
 #### Storage Status
 ```
 GET /api/storage/status
-Response: { enabled: boolean, gitBackup: boolean, version: string }
+Response: { enabled: boolean, version: string, auth: {...} }
 ```
 
 #### List Diagrams
@@ -176,7 +176,6 @@ Response: { success: boolean }
 - `ENABLE_SERVER_STORAGE`: Enable/disable storage endpoints (default: `true`)
 - `STORAGE_PATH`: Directory for diagram files (default: `/data/diagrams`)
 - `BACKEND_PORT`: Server port (default: `3001`)
-- `ENABLE_GIT_BACKUP`: Enable Git version control (default: `false`)
 
 ### Storage Format
 

@@ -239,8 +239,7 @@ Before anything is saved, the diagram is checked the same way ArchFlow checks it
 ## Good to know
 
 - **Layout** is automatic but simple. Zones go in rows from left to right, nodes inside a zone form a small grid, and a zone can also be a single row, which suits a process. You can ask for exact positions, or move things in ArchFlow afterwards.
-- **Docker and access:** the MCP server uses the same API as ArchFlow in the browser. ArchFlow in Docker doesn't have logins yet, so anyone who can open it can also change diagrams. Keep it on a trusted network. Logins are planned.
-- **Logins** for ArchFlow in Docker are planned. The MCP server will use them too.
+- **Docker and access:** the MCP server uses the same API and the same accounts as ArchFlow in the browser. With logins (the default `compose.yml`), each assistant works with its owner's personal token and rights, and sees only the diagrams its owner may see. Without logins (`AUTH_MODE=none`), anyone who can open ArchFlow can change every diagram, so keep it on a trusted network.
 
 ## Troubleshooting
 

@@ -1,6 +1,6 @@
 {
   "name": "fossflow-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "ArchFlow draws isometric (3D-looking) diagrams of systems, networks, cloud infrastructure and business processes. Diagrams are kept as files on your computer, and AI assistants can draw them through the archflow-mcp server.",
   "main": "src/main.js",

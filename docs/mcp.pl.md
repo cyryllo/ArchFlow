@@ -239,8 +239,7 @@ Przed każdym zapisem diagram przechodzi takie samo sprawdzenie, jakie robi Arch
 ## Warto wiedzieć
 
 - **Rozmieszczanie** jest automatyczne, ale proste. Strefy idą w rzędach od lewej do prawej, węzły w strefie tworzą małą siatkę, a strefa może też być jednym wierszem, co pasuje do procesu. Możesz poprosić o dokładne pozycje albo poprzesuwać elementy później w ArchFlow.
-- **Docker i dostęp:** serwer MCP korzysta z tego samego API co ArchFlow w przeglądarce. ArchFlow w Dockerze nie ma jeszcze logowania, więc każdy, kto może go otworzyć, może też zmieniać diagramy. Trzymaj go w zaufanej sieci. Logowanie jest w planach.
-- **Logowanie** do ArchFlow w Dockerze jest w planach. Serwer MCP też będzie z niego korzystał.
+- **Docker i dostęp:** serwer MCP korzysta z tego samego API i tych samych kont co ArchFlow w przeglądarce. Z logowaniem (domyślny `compose.yml`) każdy asystent działa z osobistym tokenem i uprawnieniami swojego właściciela i widzi tylko te diagramy, które widzi właściciel. Bez logowania (`AUTH_MODE=none`) każdy, kto może otworzyć ArchFlow, może zmieniać wszystkie diagramy, więc trzymaj go w zaufanej sieci.
 
 ## Rozwiązywanie problemów
 
